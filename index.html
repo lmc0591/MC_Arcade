@@ -761,12 +761,78 @@
     @keyframes bgShoot { 0%, 70% { left: -20%; top: 8%; opacity: 0; } 72% { opacity: 1; } 100% { left: 120%; top: 45%; opacity: 0; } }
     main.wrap { position: relative; z-index: 1; }
     .cat-header { text-shadow: 0 1px 4px #000; }
+
+    /* ==================== 전체 랭킹 (명예의 전당) ==================== */
+    .hof-head { display: flex; justify-content: space-between; align-items: center; margin: 4px 0 8px; }
+    .hof-head .cat-header { margin: 0; }
+    .hof-all-btn { background: #fbbf24; color: #0f172a; font-size: 12px; font-weight: 900; padding: 6px 11px; border-radius: 9px; white-space: nowrap; }
+    .hof-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-bottom: 18px; }
+    .hof-btn {
+      background: linear-gradient(160deg, #1e293b 0%, #3b2a06 100%);
+      border: 2px solid #a16207; border-radius: 13px; padding: 9px 10px;
+      color: #ffffff; text-align: left; display: flex; flex-direction: column; gap: 3px; min-width: 0;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .hof-btn:hover { border-color: #fbbf24; }
+    .hof-btn:active { transform: scale(0.97); }
+    .hof-game { font-size: 12.5px; font-weight: 900; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hof-top { font-size: 11.5px; font-weight: 800; color: #fde68a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .hof-top.empty { color: #64748b; }
+    .hof-meta { font-size: 10.5px; color: #94a3b8; font-weight: 700; }
+    .rk-source { font-size: 11px; font-weight: 800; color: #94a3b8; margin-bottom: 10px; }
+    .rk-tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; scrollbar-width: thin; }
+    .rk-tab { flex: 0 0 auto; background: #1e293b; border: 1px solid #334155; color: #cbd5e1; font-size: 12px; font-weight: 800; padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+    .rk-tab.on { background: #fbbf24; border-color: #fbbf24; color: #0f172a; }
+    .rk-podium { display: grid; grid-template-columns: 1fr 1.15fr 1fr; align-items: end; gap: 8px; margin: 6px 0 14px; }
+    .rk-pod { background: #0f172a; border-radius: 12px 12px 4px 4px; text-align: center; padding: 10px 6px; min-width: 0; }
+    .rk-pod .medal { font-size: 26px; line-height: 1; }
+    .rk-pod .nick { font-size: 13px; font-weight: 900; margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rk-pod .val { font-size: 12px; font-weight: 900; color: #38bdf8; }
+    .rk-pod.p1 { border: 2px solid #fbbf24; padding-top: 18px; box-shadow: 0 0 16px rgba(251,191,36,0.25); }
+    .rk-pod.p2 { border: 2px solid #cbd5e1; }
+    .rk-pod.p3 { border: 2px solid #d97706; }
+    .rank-row.me { border: 1px solid #fbbf24; }
+    .rk-empty { text-align: center; padding: 18px; color: #64748b; font-size: 12.5px; }
+    .hof-grid { margin-bottom: 8px; }
+    .hof-more { display: block; width: 100%; margin: 0 0 18px; padding: 8px; border-radius: 10px; background: rgba(30,41,59,0.85); border: 1px dashed #a16207; color: #fde68a; font-size: 12.5px; font-weight: 900; }
+
+    /* ==================== 의견 게시판 ==================== */
+    .app-title { cursor: pointer; }
+    .fb-btn { background: #fbbf24 !important; color: #0f172a !important; border-color: #fbbf24 !important; }
+    .fb-form { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
+    .fb-cats { display: flex; gap: 6px; margin-bottom: 10px; }
+    .fb-cat { flex: 1; background: #0f172a; border: 1px solid #475569; color: #cbd5e1; font-size: 12px; font-weight: 800; padding: 8px 4px; border-radius: 9px; }
+    .fb-cat.on { background: #fbbf24; border-color: #fbbf24; color: #0f172a; }
+    .fb-text { width: 100%; min-height: 84px; resize: vertical; background: #0f172a; border: 1px solid #475569; color: #ffffff; border-radius: 10px; padding: 10px; font-size: 13.5px; font-family: inherit; line-height: 1.5; user-select: text; }
+    .fb-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; gap: 8px; }
+    .fb-who { font-size: 11.5px; color: #94a3b8; font-weight: 700; }
+    .fb-submit { background: #2563eb; color: #ffffff; font-size: 13px; font-weight: 900; padding: 9px 16px; border-radius: 10px; white-space: nowrap; }
+    .fb-submit:disabled { opacity: 0.5; }
+    .fb-list { display: flex; flex-direction: column; gap: 8px; }
+    .fb-item { background: #1e293b; border: 1px solid #334155; border-radius: 13px; padding: 11px 13px; text-align: left; }
+    .fb-item.mine { border-color: #fbbf24; }
+    .fb-meta { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: #94a3b8; font-weight: 700; margin-bottom: 5px; }
+    .fb-tag { font-size: 10.5px; font-weight: 900; padding: 2px 7px; border-radius: 6px; }
+    .fb-tag.add { background: #34d399; color: #064e3b; }
+    .fb-tag.fix { background: #f87171; color: #450a0a; }
+    .fb-tag.free { background: #93c5fd; color: #172554; }
+    .fb-nick { color: #f8fafc; font-weight: 900; }
+    .fb-time { margin-left: auto; }
+    .fb-body { font-size: 13.5px; color: #e2e8f0; line-height: 1.55; white-space: pre-wrap; word-break: break-word; user-select: text; }
+    .fb-filter { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
+    @media (max-width: 440px) {
+      .top-bar { padding: 10px 12px; }
+      .app-title { font-size: 13.5px; line-height: 1.25; }
+      .top-actions { gap: 4px; }
+      .top-actions .nick-btn { padding: 5px 7px; font-size: 11px; }
+    }
     @media (prefers-reduced-motion: reduce) { #arcadeBg * { animation: none !important; } }
   </style>
   <!-- Firebase 활동 로그: Firebase가 준비되기 전에 생긴 기록은 대기열에 쌓아 두었다가 보냄 -->
   <script>
     window.FB_SITE = "mc_arcade";
     window.FBTrack = window.FBTrack || { q: [], log: function () { this.q.push([].slice.call(arguments)); } };
+    window.FBRank = window.FBRank || { q: [], submit: function () { this.q.push([].slice.call(arguments)); } };
   </script>
   <script type="module" src="./firebase-tracker.js"></script>
 </head>
@@ -780,7 +846,8 @@
       </div>
       <div class="top-actions">
         <button type="button" id="btnToggleSound" class="nick-btn sound-btn">🔊 소리 ON</button>
-        <button type="button" id="btnShowLobbyTop" class="nick-btn">🏠 게임목록</button>
+        <button type="button" id="btnShowRankTop" class="nick-btn">🏆 랭킹</button>
+        <button type="button" id="btnShowFeedbackTop" class="nick-btn fb-btn">💬 의견</button>
       </div>
     </div>
   </header>
@@ -795,6 +862,13 @@
 
     <!-- 로비 화면 -->
     <section id="lobbyView">
+      <div class="hof-head">
+        <div class="cat-header">🏆 명예의 전당 · 게임별 1위</div>
+        <button type="button" id="btnHofAll" class="hof-all-btn">전체 랭킹 보기 →</button>
+      </div>
+      <div id="hofGrid" class="hof-grid"></div>
+      <button type="button" id="btnHofMore" class="hof-more">더보기 ▼</button>
+
       <div class="cat-header">🕹️ 추억의 고전 명작 & 판타지 RPG (4종)</div>
       <div id="classicLobbyGrid" class="lobby-grid"></div>
 
@@ -836,6 +910,52 @@
         </div>
         <div id="rankList" class="rank-list"></div>
       </div>
+    </section>
+
+    <!-- 전체 랭킹 화면 -->
+    <section id="rankingView" style="display:none;">
+      <div class="play-header">
+        <button type="button" id="btnRankBack" class="btn-back">← 게임목록</button>
+        <span style="font-size:13px; font-weight:900; color:#fbbf24;">🏆 전체 랭킹</span>
+        <button type="button" id="btnRankRefresh" class="btn-quick-restart">🔄 새로고침</button>
+      </div>
+      <div id="rkTabs" class="rk-tabs"></div>
+      <div class="rank-card">
+        <div class="rank-head">
+          <div class="rank-title" id="rkTitle">🏆 순위</div>
+          <button type="button" id="btnRkPlay" style="font-size:11.5px; font-weight:900; color:#38bdf8;">▶ 이 게임 하러가기</button>
+        </div>
+        <div id="rkSource" class="rk-source"></div>
+        <div id="rkPodium"></div>
+        <div id="rkList" class="rank-list"></div>
+      </div>
+    </section>
+
+    <!-- 의견 게시판 -->
+    <section id="feedbackView" style="display:none;">
+      <div class="play-header">
+        <button type="button" id="btnFbBack" class="btn-back">← 게임목록</button>
+        <span style="font-size:13px; font-weight:900; color:#fbbf24;">💬 의견 남기기</span>
+        <button type="button" id="btnFbRefresh" class="btn-quick-restart">🔄 새로고침</button>
+      </div>
+      <div class="fb-form">
+        <div style="font-size:12.5px; color:#cbd5e1; font-weight:700; margin-bottom:10px;">
+          하고 싶은 게임, 고쳐 줬으면 하는 점, 아무 이야기나 자유롭게 남겨 주세요! 남긴 글은 모두에게 바로 보여요.
+        </div>
+        <div class="fb-cats" id="fbCats">
+          <button type="button" class="fb-cat on" data-cat="add">🎮 게임 추가</button>
+          <button type="button" class="fb-cat" data-cat="fix">🛠️ 수정 요청</button>
+          <button type="button" class="fb-cat" data-cat="free">💬 자유 의견</button>
+        </div>
+        <textarea id="fbText" class="fb-text" maxlength="300" placeholder="예) 테트리스 같은 블록 게임도 추가해 주세요!"></textarea>
+        <div class="fb-foot">
+          <span class="fb-who" id="fbWho"></span>
+          <button type="button" id="btnFbSubmit" class="fb-submit">등록하기</button>
+        </div>
+      </div>
+      <div class="fb-filter" id="fbFilter"></div>
+      <div id="fbSource" class="rk-source"></div>
+      <div id="fbList" class="fb-list"></div>
     </section>
   </main>
 
@@ -1277,6 +1397,9 @@
     function submitScore(gameId, scoreVal) {
       saveRecord(gameId, playerNick, scoreVal, true);
       window.FBTrack.log("game_end", { gameId: gameId, score: Number(scoreVal) });
+      const g = GAMES.find(x => x.id === gameId);
+      window.FBRank.submit(gameId, Number(scoreVal), playerNick, g ? g.sortDir : "DESC");
+      rankCache.at = 0; // 다음에 랭킹을 열 때 새로 불러오기
     }
 
     function loadRanking(gameId) {
@@ -1375,7 +1498,10 @@
       activeGameId = null;
       document.getElementById("lobbyView").style.display = "block";
       document.getElementById("gameView").style.display = "none";
+      document.getElementById("rankingView").style.display = "none";
+      document.getElementById("feedbackView").style.display = "none";
       BGM.start();
+      renderHallOfFame();
 
       document.getElementById("classicLobbyGrid").innerHTML = GAMES.filter(g => g.category === "CLASSIC").map(makeTileHTML).join("");
       document.getElementById("actionLobbyGrid").innerHTML = GAMES.filter(g => g.category === "ACTION").map(makeTileHTML).join("");
@@ -1398,7 +1524,7 @@
     }
 
     document.getElementById("btnBackLobby").addEventListener("click", () => { SFX.click(); renderLobby(); });
-    document.getElementById("btnShowLobbyTop").addEventListener("click", () => { SFX.click(); renderLobby(); });
+    document.querySelector(".app-title").addEventListener("click", () => { SFX.click(); renderLobby(); });
     document.getElementById("btnQuickRestart").addEventListener("click", () => {
       if (activeGameId) openGame(activeGameId);
     });
@@ -1406,6 +1532,294 @@
     function retryCurrentGame() {
       if (activeGameId) openGame(activeGameId);
     }
+
+    // ==================== 전체 랭킹 (명예의 전당) ====================
+    // 온라인: Firestore "scores" 컬렉션 (사람마다 게임별 최고 기록 1개)
+    // 오프라인/연결 전: 이 기기에 저장된 기록(local_rank_*)으로 대신 보여줌
+    // 시안 확인용: 주소 뒤에 ?demo=1 → 예시 참여자 데이터로 표시
+    const RANK_DEMO = new URLSearchParams(location.search).has("demo");
+    const rankCache = { at: 0, rows: null, source: "local", myUid: null };
+    let rankViewGameId = null;
+
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+
+    function demoRows() {
+      const names = ["이로로", "민철", "별빛소녀", "번개손", "두더지킬러", "똥피하기장인", "마법사지망생", "슬라임맘", "하이로우신", "암산왕", "용사123", "초록불"];
+      let seed = 7;
+      const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+      const base = { ten_sec: [0.01, 0.9], reflex: [180, 420], one_to_25: [9, 30], sword_enhance: [5, 20], building_smash: [20, 120],
+        color_diff: [8, 40], math_rush: [6, 25], high_low: [2, 15], slime_raise: [5, 60] };
+      const rows = [];
+      GAMES.forEach(g => {
+        const [lo, hi] = base[g.id] || [100, 2600];
+        const n = 4 + Math.floor(rnd() * 8);
+        names.slice().sort(() => rnd() - 0.5).slice(0, n).forEach((nick, i) => {
+          let v = lo + rnd() * (hi - lo);
+          if (!["ten_sec", "one_to_25"].includes(g.id)) v = Math.round(v);
+          rows.push({ gameId: g.id, nick, score: v, uid: "demo" + i + nick });
+        });
+      });
+      return rows;
+    }
+
+    function localRows() {
+      const rows = [];
+      GAMES.forEach(g => {
+        JSON.parse(localStorage.getItem("local_rank_" + g.id) || "[]").forEach(r => {
+          rows.push({ gameId: g.id, nick: r.nick, score: r.score, uid: r.nick === playerNick ? "me" : "local_" + r.nick });
+        });
+      });
+      return rows;
+    }
+
+    async function waitForOnlineRank(ms) {
+      const t0 = Date.now();
+      while (Date.now() - t0 < ms) {
+        if (typeof window.FBRank.fetchAll === "function") return true;
+        await new Promise(r => setTimeout(r, 150));
+      }
+      return false;
+    }
+
+    async function getRankRows(force) {
+      if (!force && rankCache.rows && Date.now() - rankCache.at < 30000) return rankCache;
+      if (RANK_DEMO) {
+        Object.assign(rankCache, { rows: demoRows(), source: "demo", myUid: null, at: Date.now() });
+        return rankCache;
+      }
+      try {
+        if (await waitForOnlineRank(4000)) {
+          const rows = await window.FBRank.fetchAll();
+          const myUid = await window.FBRank.myUid();
+          Object.assign(rankCache, { rows, source: "online", myUid, at: Date.now() });
+          return rankCache;
+        }
+      } catch (e) {
+        console.warn("[랭킹] 온라인 랭킹을 불러오지 못해 이 기기 기록으로 표시합니다:", e.code || e);
+      }
+      Object.assign(rankCache, { rows: localRows(), source: "local", myUid: "me", at: Date.now() });
+      return rankCache;
+    }
+
+    function rowsForGame(rows, gameId) {
+      const g = GAMES.find(x => x.id === gameId);
+      return rows.filter(r => r.gameId === gameId && typeof r.score === "number")
+        .sort((a, b) => g.sortDir === "ASC" ? a.score - b.score : b.score - a.score);
+    }
+
+    const HOF_FOLDED = 4; // 접혀 있을 때 보이는 게임 수 (2줄)
+    let hofOpen = false;
+    function applyHofFold() {
+      const btns = document.querySelectorAll("#hofGrid .hof-btn");
+      btns.forEach((b, i) => { b.style.display = (hofOpen || i < HOF_FOLDED) ? "" : "none"; });
+      const more = document.getElementById("btnHofMore");
+      more.textContent = hofOpen ? "접기 ▲" : `더보기 ▼ (${Math.max(0, btns.length - HOF_FOLDED)}개 게임 더)`;
+    }
+    document.getElementById("btnHofMore").addEventListener("click", () => { SFX.click(); hofOpen = !hofOpen; applyHofFold(); });
+
+    async function renderHallOfFame() {
+      const grid = document.getElementById("hofGrid");
+      if (!grid.innerHTML) {
+        grid.innerHTML = GAMES.map(g => `<button type="button" class="hof-btn"><span class="hof-game">${g.icon} ${g.name}</span><span class="hof-top empty">불러오는 중…</span></button>`).join("");
+        applyHofFold();
+      }
+      const { rows } = await getRankRows(false);
+      grid.innerHTML = GAMES.map(g => {
+        const list = rowsForGame(rows, g.id);
+        const top = list[0];
+        return `<button type="button" class="hof-btn" onclick="openRanking('${g.id}')">
+          <span class="hof-game">${g.icon} ${g.name}</span>
+          ${top ? `<span class="hof-top">👑 ${escHtml(top.nick)} · ${formatScore(g, top.score)}</span>`
+                : `<span class="hof-top empty">아직 1위가 없어요</span>`}
+          <span class="hof-meta">참여 ${list.length}명</span>
+        </button>`;
+      }).join("");
+      applyHofFold();
+    }
+
+    // ==================== 의견 게시판 ====================
+    // 온라인: Firestore "feedback" 컬렉션 / 연결 전: 이 기기에만 저장 / ?demo=1: 예시 글
+    const FB_CATS = { add: "🎮 게임 추가", fix: "🛠️ 수정 요청", free: "💬 자유 의견" };
+    let fbCat = "add";
+    let fbFilter = "all";
+    let fbCache = null;
+
+    function timeAgo(ms) {
+      const s = Math.max(0, (Date.now() - ms) / 1000);
+      if (s < 60) return "방금 전";
+      if (s < 3600) return Math.floor(s / 60) + "분 전";
+      if (s < 86400) return Math.floor(s / 3600) + "시간 전";
+      if (s < 86400 * 7) return Math.floor(s / 86400) + "일 전";
+      const d = new Date(ms);
+      return `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()}`;
+    }
+
+    function demoFeedback() {
+      const now = Date.now(), m = 60000;
+      return [
+        { cat: "add", nick: "별빛소녀", text: "테트리스 같은 블록 쌓기 게임도 추가해 주세요!! 🙏", at: now - 4 * m },
+        { cat: "fix", nick: "번개손", text: "초록불 잡기에서 화면을 너무 빨리 누르면 기록이 안 남는 것 같아요.", at: now - 38 * m },
+        { cat: "free", nick: "슬라임맘", text: "슬라임 키우기 너무 귀여워요 ㅋㅋ 드래곤까지 키웠습니다", at: now - 3 * 60 * m },
+        { cat: "add", nick: "암산왕", text: "구구단 게임이나 끝말잇기 같은 두뇌 게임 더 있으면 좋겠어요.\n아이들이랑 같이 하기 좋을 것 같아요!", at: now - 26 * 60 * m },
+        { cat: "fix", nick: "용사123", text: "던전 RPG 보스가 너무 세요 ㅠㅠ 조금만 약하게 해 주세요", at: now - 3 * 24 * 60 * m }
+      ];
+    }
+
+    function localFeedback() {
+      return JSON.parse(localStorage.getItem("local_feedback") || "[]");
+    }
+
+    async function loadFeedback(force) {
+      if (fbCache && !force) return fbCache;
+      if (RANK_DEMO) return (fbCache = { items: demoFeedback(), source: "demo", myUid: null });
+      try {
+        if (await waitForOnlineRank(4000) && window.FBFeedback) {
+          const items = await window.FBFeedback.list();
+          const myUid = await window.FBRank.myUid();
+          return (fbCache = { items, source: "online", myUid });
+        }
+      } catch (e) {
+        console.warn("[의견] 온라인 게시판을 불러오지 못해 이 기기 글만 표시합니다:", e.code || e);
+      }
+      return (fbCache = { items: localFeedback(), source: "local", myUid: "me" });
+    }
+
+    function renderFeedbackList() {
+      if (!fbCache) return;
+      const { items, source, myUid } = fbCache;
+      const shown = items.filter(it => fbFilter === "all" || it.cat === fbFilter);
+      const count = c => items.filter(it => c === "all" || it.cat === c).length;
+      document.getElementById("fbFilter").innerHTML = ["all", "add", "fix", "free"].map(c =>
+        `<button type="button" class="rk-tab ${fbFilter === c ? "on" : ""}" onclick="setFbFilter('${c}')">${c === "all" ? "전체" : FB_CATS[c]} ${count(c)}</button>`).join("");
+      document.getElementById("fbSource").textContent =
+        source === "online" ? `🌐 모두에게 공개된 의견 · 최신순`
+        : source === "demo" ? `🧪 시안용 예시 글`
+        : `📱 이 기기에만 저장된 글 (온라인 게시판 연결 전)`;
+      document.getElementById("fbList").innerHTML = shown.length === 0
+        ? '<div class="rk-empty">아직 남겨진 의견이 없어요. 첫 의견을 남겨 주세요! ✍️</div>'
+        : shown.map(it => {
+            const mine = (myUid && it.uid === myUid) || (source === "local");
+            return `<div class="fb-item ${mine ? "mine" : ""}">
+              <div class="fb-meta">
+                <span class="fb-tag ${it.cat}">${FB_CATS[it.cat] || "💬 의견"}</span>
+                <span class="fb-nick">${escHtml(it.nick)}${mine ? ' <span style="color:#fbbf24;">(나)</span>' : ""}</span>
+                <span class="fb-time">${it.at ? timeAgo(it.at) : "방금 전"}</span>
+              </div>
+              <div class="fb-body">${escHtml(it.text)}</div>
+            </div>`;
+          }).join("");
+    }
+
+    function setFbFilter(c) { SFX.click(); fbFilter = c; renderFeedbackList(); }
+
+    async function openFeedback(force) {
+      SFX.click();
+      clearAllTimers();
+      activeGameId = null;
+      BGM.stop();
+      ["lobbyView", "gameView", "rankingView"].forEach(id => document.getElementById(id).style.display = "none");
+      document.getElementById("feedbackView").style.display = "block";
+      window.scrollTo(0, 0);
+      document.getElementById("fbWho").textContent = `✍️ ${playerNick} (으)로 남겨져요 (위에서 닉네임 변경 가능)`;
+      if (!fbCache || force) document.getElementById("fbList").innerHTML = '<div class="rk-empty">의견을 불러오는 중…</div>';
+      await loadFeedback(force);
+      renderFeedbackList();
+    }
+
+    document.querySelectorAll("#fbCats .fb-cat").forEach(btn => btn.addEventListener("click", () => {
+      SFX.click();
+      fbCat = btn.dataset.cat;
+      document.querySelectorAll("#fbCats .fb-cat").forEach(b => b.classList.toggle("on", b === btn));
+      document.getElementById("fbText").placeholder = {
+        add: "예) 테트리스 같은 블록 게임도 추가해 주세요!",
+        fix: "예) 어떤 게임의 어떤 부분이 불편했는지 적어 주세요.",
+        free: "예) 응원 한마디, 칭찬, 아무 이야기나 좋아요!"
+      }[fbCat];
+    }));
+
+    document.getElementById("btnFbSubmit").addEventListener("click", async () => {
+      const ta = document.getElementById("fbText");
+      const text = ta.value.trim();
+      if (text.length < 2) { showToast("내용을 2글자 이상 적어 주세요!"); return; }
+      const last = Number(localStorage.getItem("fb_last_post") || 0);
+      if (Date.now() - last < 30000) { showToast("⏳ 잠시 후(30초)에 다시 남길 수 있어요."); return; }
+      const btn = document.getElementById("btnFbSubmit");
+      btn.disabled = true;
+      const item = { cat: fbCat, nick: playerNick.slice(0, 10), text: text.slice(0, 300), at: Date.now() };
+      let saved = "local";
+      if (!RANK_DEMO && window.FBFeedback) {
+        try { await window.FBFeedback.add(item.cat, item.nick, item.text); saved = "online"; }
+        catch (e) { console.warn("[의견] 온라인 저장 실패, 이 기기에만 저장합니다:", e.code || e); }
+      }
+      if (saved === "local" && !RANK_DEMO) {
+        const list = localFeedback(); list.unshift(item);
+        localStorage.setItem("local_feedback", JSON.stringify(list.slice(0, 100)));
+      }
+      if (RANK_DEMO && fbCache) fbCache.items.unshift(item);
+      localStorage.setItem("fb_last_post", String(Date.now()));
+      ta.value = "";
+      btn.disabled = false;
+      SFX.good();
+      showToast(saved === "online" ? "✅ 의견이 등록되었어요! 고마워요 🙏" : "✅ 등록했어요! (지금은 이 기기에만 저장돼요)");
+      if (RANK_DEMO) renderFeedbackList(); else openFeedback(true);
+    });
+
+    document.getElementById("btnShowFeedbackTop").addEventListener("click", () => openFeedback(false));
+    document.getElementById("btnFbBack").addEventListener("click", () => { SFX.click(); renderLobby(); });
+    document.getElementById("btnFbRefresh").addEventListener("click", () => openFeedback(true));
+
+    async function openRanking(gameId, force) {
+      SFX.click();
+      clearAllTimers();
+      activeGameId = null;
+      BGM.stop();
+      rankViewGameId = gameId || rankViewGameId || GAMES[0].id;
+      document.getElementById("lobbyView").style.display = "none";
+      document.getElementById("gameView").style.display = "none";
+      document.getElementById("feedbackView").style.display = "none";
+      document.getElementById("rankingView").style.display = "block";
+      window.scrollTo(0, 0);
+
+      const g = GAMES.find(x => x.id === rankViewGameId);
+      document.getElementById("rkTabs").innerHTML = GAMES.map(x =>
+        `<button type="button" class="rk-tab ${x.id === g.id ? "on" : ""}" onclick="openRanking('${x.id}')">${x.icon} ${x.name}</button>`).join("");
+      const activeTab = document.querySelector(".rk-tab.on");
+      if (activeTab) activeTab.scrollIntoView({ block: "nearest", inline: "center" });
+      document.getElementById("rkTitle").textContent = `${g.icon} ${g.name} 순위`;
+      document.getElementById("rkList").innerHTML = '<div class="rk-empty">순위를 불러오는 중…</div>';
+      document.getElementById("rkPodium").innerHTML = "";
+
+      const { rows, source, myUid } = await getRankRows(force);
+      if (rankViewGameId !== g.id) return; // 그새 다른 탭을 눌렀으면 그만
+      const list = rowsForGame(rows, g.id);
+      document.getElementById("rkSource").textContent =
+        source === "online" ? `🌐 전체 참여자 ${list.length}명 · ${g.sortDir === "ASC" ? "낮을수록" : "높을수록"} 높은 순위`
+        : source === "demo" ? `🧪 시안용 예시 데이터 (${list.length}명)`
+        : `📱 이 기기에 저장된 기록 ${list.length}개 (온라인 랭킹 연결 전)`;
+
+      if (list.length === 0) {
+        document.getElementById("rkList").innerHTML = '<div class="rk-empty">아직 기록이 없어요. 첫 번째 1등에 도전하세요! 🏁</div>';
+        return;
+      }
+      const isMe = r => (myUid && r.uid === myUid) || (source !== "online" && r.nick === playerNick);
+      const pod = (r, cls, medal) => r ? `<div class="rk-pod ${cls}"><div class="medal">${medal}</div><div class="nick">${escHtml(r.nick)}${isMe(r) ? " (나)" : ""}</div><div class="val">${formatScore(g, r.score)}</div></div>` : "<div></div>";
+      document.getElementById("rkPodium").innerHTML = `<div class="rk-podium">${pod(list[1], "p2", "🥈")}${pod(list[0], "p1", "🥇")}${pod(list[2], "p3", "🥉")}</div>`;
+      const medals = ["🥇", "🥈", "🥉"];
+      document.getElementById("rkList").innerHTML = list.map((r, i) => `
+        <div class="rank-row ${isMe(r) ? "me" : ""}">
+          <span class="rank-medal">${medals[i] || (i + 1) + "위"}</span>
+          <span class="rank-name">${escHtml(r.nick)} ${isMe(r) ? '<span style="color:#fbbf24; font-size:11px;">(나)</span>' : ""}</span>
+          <span class="rank-val">${formatScore(g, r.score)}</span>
+        </div>`).join("");
+    }
+
+    document.getElementById("btnShowRankTop").addEventListener("click", () => openRanking(rankViewGameId));
+    document.getElementById("btnHofAll").addEventListener("click", () => openRanking(rankViewGameId));
+    document.getElementById("btnRankBack").addEventListener("click", () => { SFX.click(); renderLobby(); });
+    document.getElementById("btnRankRefresh").addEventListener("click", () => openRanking(rankViewGameId, true));
+    document.getElementById("btnRkPlay").addEventListener("click", () => { if (rankViewGameId) openGame(rankViewGameId); });
 
     function openGame(gameId) {
       SFX.click();
@@ -1415,6 +1829,8 @@
       window.FBTrack.log("game_start", { gameId: gameId });
       const game = GAMES.find(g => g.id === gameId);
       document.getElementById("lobbyView").style.display = "none";
+      document.getElementById("rankingView").style.display = "none";
+      document.getElementById("feedbackView").style.display = "none";
       document.getElementById("gameView").style.display = "block";
       document.getElementById("currentGameBadge").textContent = game.icon + " " + game.name;
       loadRanking(gameId);

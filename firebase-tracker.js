@@ -27,6 +27,7 @@ const USE_FIRESTORE = true;   // Firestore "events" 컬렉션에 기록 남기�
 const SITE = window.FB_SITE || "unknown";
 const DEBUG = new URLSearchParams(location.search).has("debug"); // 주소 뒤에 ?debug=1 → Analytics DebugView 에 표시
 const queued = (window.FBTrack && window.FBTrack.q) || [];
+const rankQueue = (window.FBRank && window.FBRank.q) || [];
 const configured = !firebaseConfig.apiKey.startsWith("PASTE");
 
 const startTimes = {};
@@ -75,7 +76,7 @@ async function main() {
   let sendFirestore = async () => {};
   if (USE_FIRESTORE) {
     const { getAuth, signInAnonymously } = await import(`${SDK}/firebase-auth.js`);
-    const { getFirestore, collection, addDoc, serverTimestamp } = await import(`${SDK}/firebase-firestore.js`);
+    const { getFirestore, collection, addDoc, serverTimestamp, doc: docRef, getDoc, setDoc, getDocs, query, limit } = await import(`${SDK}/firebase-firestore.js`);
     const auth = getAuth(app);
     const db = getFirestore(app);
     const ready = signInAnonymously(auth).catch(e => {
@@ -90,6 +91,63 @@ async function main() {
         await addDoc(collection(db, "events"), doc);
       } catch (e) {
         console.warn("[FBTrack] Firestore 기록 실패 (보안 규칙 확인):", e.code || e);
+      }
+    };
+
+    // ---------- 전체 랭킹: scores/{gameId}_{uid} 에 사람마다 게임별 최고 기록 1개 ----------
+    window.FBRank = {
+      async submit(gameId, score, nick, sortDir) {
+        const cred = await ready;
+        if (!cred || typeof score !== "number" || !isFinite(score)) return;
+        const ref = docRef(db, "scores", `${gameId}_${cred.user.uid}`);
+        try {
+          const prev = await getDoc(ref);
+          const old = prev.exists() ? prev.data().score : null;
+          const better = old === null || (sortDir === "ASC" ? score < old : score > old);
+          await setDoc(ref, {
+            gameId: String(gameId).slice(0, 40),
+            uid: cred.user.uid,
+            nick: String(nick || "익명").slice(0, 10),
+            score: better ? Math.min(100000000, Math.max(0, score)) : old,
+            updatedAt: serverTimestamp()
+          });
+        } catch (e) {
+          console.warn("[FBRank] 랭킹 저장 실패 (scores 보안 규칙 확인):", e.code || e);
+        }
+      },
+      async fetchAll() {
+        await ready;
+        const snap = await getDocs(query(collection(db, "scores"), limit(5000)));
+        return snap.docs.map(d => d.data());
+      },
+      async myUid() {
+        const cred = await ready;
+        return cred ? cred.user.uid : null;
+      }
+    };
+    rankQueue.forEach(args => window.FBRank.submit(...args));
+
+    // ---------- 의견 게시판: feedback 컬렉션 (누구나 읽기, 글쓰기만 가능 / 수정·삭제는 콘솔에서) ----------
+    const { orderBy } = await import(`${SDK}/firebase-firestore.js`);
+    window.FBFeedback = {
+      async add(cat, nick, text) {
+        const cred = await ready;
+        if (!cred) throw new Error("not-signed-in");
+        await addDoc(collection(db, "feedback"), {
+          cat: ["add", "fix", "free"].includes(cat) ? cat : "free",
+          nick: String(nick || "익명").slice(0, 10),
+          text: String(text).slice(0, 300),
+          uid: cred.user.uid,
+          createdAt: serverTimestamp()
+        });
+      },
+      async list() {
+        await ready;
+        const snap = await getDocs(query(collection(db, "feedback"), orderBy("createdAt", "desc"), limit(200)));
+        return snap.docs.map(d => {
+          const v = d.data();
+          return { cat: v.cat, nick: v.nick, text: v.text, uid: v.uid, at: v.createdAt ? v.createdAt.toMillis() : Date.now() };
+        });
       }
     };
   }
