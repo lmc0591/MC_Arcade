@@ -686,6 +686,12 @@
     }
     .toast.show { display: block; }
   </style>
+  <!-- Firebase 활동 로그: Firebase가 준비되기 전에 생긴 기록은 대기열에 쌓아 두었다가 보냄 -->
+  <script>
+    window.FB_SITE = "mc_arcade";
+    window.FBTrack = window.FBTrack || { q: [], log: function () { this.q.push([].slice.call(arguments)); } };
+  </script>
+  <script type="module" src="./firebase-tracker.js"></script>
 </head>
 <body>
 
@@ -1032,6 +1038,7 @@
 
     function submitScore(gameId, scoreVal) {
       saveRecord(gameId, playerNick, scoreVal, true);
+      window.FBTrack.log("game_end", { gameId: gameId, score: Number(scoreVal) });
     }
 
     function loadRanking(gameId) {
@@ -1161,6 +1168,7 @@
       SFX.click();
       clearAllTimers();
       activeGameId = gameId;
+      window.FBTrack.log("game_start", { gameId: gameId });
       const game = GAMES.find(g => g.id === gameId);
       document.getElementById("lobbyView").style.display = "none";
       document.getElementById("gameView").style.display = "block";
