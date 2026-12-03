@@ -118,8 +118,8 @@
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
     .game-tile.action-tile {
-      border-color: #10b981;
-      background: linear-gradient(160deg, #1e293b 0%, #064e3b 100%);
+      border-color: #38bdf8;
+      background: linear-gradient(160deg, #1e293b 0%, #0c4a6e 100%);
     }
     .game-tile:active { transform: scale(0.97); }
     .game-tile:hover { border-color: #60a5fa; }
@@ -128,8 +128,8 @@
     .tile-new-tag {
       font-size: 10px;
       font-weight: 900;
-      background: #34d399;
-      color: #064e3b;
+      background: #38bdf8;
+      color: #082f49;
       padding: 2px 6px;
       border-radius: 6px;
     }
@@ -246,50 +246,96 @@
       border: 2px solid #334155;
       border-radius: 14px;
       width: 100%;
-      max-width: 440px;
+      max-width: 460px;
       display: block;
       margin: 0 auto;
       touch-action: none;
     }
     canvas#mergeCanvas { max-width: 320px; }
 
-    /* 아케이드 컨트롤 패드 */
+    /* 아케이드 컨트롤 패드 & 대시 게이지 바 */
     .pad-bar {
       display: flex;
-      justify-content: space-between;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 460px;
+      margin: 10px auto 0;
+    }
+    .dash-gauge-wrap {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 6px 10px;
+      display: flex;
       align-items: center;
-      gap: 10px;
-      max-width: 440px;
-      margin: 12px auto 0;
+      gap: 8px;
     }
-    .pad-jump {
-      flex: 1;
-      background: #059669;
-      border: 2px solid #34d399;
-      color: #ffffff;
-      font-size: 16px;
+    .dash-gauge-label {
+      font-size: 11px;
       font-weight: 900;
-      border-radius: 14px;
-      padding: 15px 18px;
-      touch-action: none;
+      color: #fbbf24;
+      white-space: nowrap;
     }
-    .pad-jump:active, .pad-jump.pressed {
-      background: #047857;
+    .dash-gauge-track {
+      flex: 1;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .dash-gauge-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8 0%, #fbbf24 60%, #f97316 100%);
+      border-radius: 999px;
+      transition: width 0.08s linear;
+    }
+    .dash-gauge-pct {
+      font-size: 11px;
+      font-weight: 900;
+      color: #e2e8f0;
+      min-width: 34px;
+      text-align: right;
     }
     .pad-boost {
-      flex: 1;
-      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
-      border: 2px solid #fde047;
+      width: 100%;
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 100%);
+      border: 2px solid #7dd3fc;
       color: #ffffff;
       font-size: 15px;
       font-weight: 900;
       border-radius: 14px;
       padding: 14px 18px;
       touch-action: none;
+      box-shadow: 0 4px 14px rgba(2, 132, 199, 0.4);
     }
     .pad-boost:active, .pad-boost.pressed {
-      filter: brightness(1.15);
+      background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+      border-color: #fde047;
       transform: scale(0.98);
+    }
+
+    .hud-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 7px 12px;
+      max-width: 460px;
+      margin: 0 auto 8px;
+      font-size: 12.5px;
+      font-weight: 800;
+    }
+    .buff-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
     }
 
     /* 결과 및 카톡 공유 박스 */
@@ -415,9 +461,9 @@
       <button type="button" id="btnSaveNick" class="btn-save-nick">저장</button>
     </div>
 
-    <!-- 로비 화면 (총 11가지 게임 선택) -->
+    <!-- 로비 화면 (총 10가지 게임 선택) -->
     <section id="lobbyView">
-      <div class="cat-header">🐍 신규 아케이드 · 지렁이 키우기 (3종)</div>
+      <div class="cat-header">🚀 아케이드 액션 & 서바이벌 (2종)</div>
       <div id="actionLobbyGrid" class="lobby-grid"></div>
 
       <div class="cat-header">🎯 스피드 · 두뇌 · 순발력 미니게임 (8종)</div>
@@ -501,6 +547,22 @@
           const c = getCtx(); if (!c) return;
           tone(520, "sine", c.currentTime, 0.06, 0.1);
         },
+        laser() {
+          const c = getCtx(); if (!c) return;
+          tone(880, "square", c.currentTime, 0.055, 0.04, 260);
+        },
+        boom() {
+          const c = getCtx(); if (!c) return;
+          const t = c.currentTime;
+          tone(160, "sawtooth", t, 0.14, 0.13, 45);
+          tone(110, "square", t + 0.04, 0.16, 0.1, 35);
+        },
+        shieldBreak() {
+          const c = getCtx(); if (!c) return;
+          const t = c.currentTime;
+          tone(640, "triangle", t, 0.1, 0.15, 220);
+          tone(440, "sine", t + 0.08, 0.15, 0.15, 150);
+        },
         coin() {
           const c = getCtx(); if (!c) return;
           const t = c.currentTime;
@@ -522,7 +584,7 @@
         },
         jet() {
           const c = getCtx(); if (!c) return;
-          tone(110 + Math.random() * 40, "sawtooth", c.currentTime, 0.05, 0.05, 70);
+          tone(115 + Math.random() * 45, "sawtooth", c.currentTime, 0.05, 0.045, 75);
         },
         good() {
           const c = getCtx(); if (!c) return;
@@ -573,10 +635,9 @@
     });
 
     const GAMES = [
-      // 신규 지렁이 키우기 2종 + 제트팩 비행 1종
-      { id: "neon_worm", category: "ACTION", isNew: true, icon: "🐍", name: "네온 지렁이 키우기", desc: "빛나는 먹이를 먹고 AI 지렁이를 유인해 격파하는 Slither 서바이벌", unit: "점", sortDir: "DESC" },
-      { id: "food_worm", category: "ACTION", isNew: true, icon: "🐉", name: "여행 먹방 뱀 키우기", desc: "라멘·초밥·왕관을 먹고 폭탄(💣)과 경쟁 뱀을 피해 최장 길이 도전", unit: "점", sortDir: "DESC" },
-      { id: "jetpack_fly", category: "ACTION", isNew: true, icon: "🚀", name: "제트팩 비행 어드벤처", desc: "누르면 상승, 떼면 하강! 먹구름 피해 별·보석 수집", unit: "점", sortDir: "DESC" },
+      // 아케이드 액션 & 서바이벌 2종
+      { id: "jetpack_fly", category: "ACTION", isNew: true, badgeText: "슈팅 액션", icon: "🚀", name: "제트팩 비행 어드벤처", desc: "레이저 소행성 파괴 · 보호막 · 자석 아이템까지 탑재한 우주 슈팅 비행!", unit: "점", sortDir: "DESC" },
+      { id: "food_worm", category: "ACTION", isNew: true, badgeText: "업그레이드", icon: "🐉", name: "여행 먹방 뱀 키우기", desc: "회전 레이저 장애물 & 대시 게이지 추가! 폭탄·경쟁 뱀을 피해 최장 도전", unit: "점", sortDir: "DESC" },
 
       // 기존 미니게임 8종
       { id: "ten_sec", category: "MINI", icon: "⏱️", name: "딱 10.00초 맞추기", desc: "3초 뒤 가려지는 시계! 머릿속 박자로 정확히 10초 정지", unit: "초 오차", sortDir: "ASC" },
@@ -753,7 +814,7 @@
         <div>
           <div class="tile-top">
             <span class="tile-icon">${g.icon}</span>
-            ${g.isNew ? '<span class="tile-new-tag">인기 아케이드</span>' : ''}
+            ${g.isNew ? `<span class="tile-new-tag">${g.badgeText}</span>` : ''}
           </div>
           <div class="tile-name">${g.name}</div>
           <div class="tile-desc">${g.desc}</div>
@@ -785,9 +846,8 @@
       document.getElementById("currentGameBadge").textContent = game.icon + " " + game.name;
       loadRanking(gameId);
 
-      if (gameId === "neon_worm") initWormArenaGame("NEON");
-      else if (gameId === "food_worm") initWormArenaGame("FOOD");
-      else if (gameId === "jetpack_fly") initJetpackFlyGame();
+      if (gameId === "jetpack_fly") initJetpackFlyGame();
+      else if (gameId === "food_worm") initFoodWormGame();
       else if (gameId === "ten_sec") initTenSecGame();
       else if (gameId === "reflex") initReflexGame();
       else if (gameId === "one_to_25") initOneTo25Game();
@@ -809,29 +869,522 @@
       </div>`;
     }
 
-    // ==================== 공용 고퀄리티 지렁이 키우기 엔진 (NEON / FOOD 2가지 모드) ====================
-    function initWormArenaGame(mode) {
-      const isFoodMode = (mode === "FOOD");
-      const gameId = isFoodMode ? "food_worm" : "neon_worm";
-      const retryFn = isFoodMode ? "retryFoodWorm" : "retryNeonWorm";
-      window[retryFn] = () => initWormArenaGame(mode);
-
+    // ==================== 1. 고도화된 제트팩 비행 어드벤처 (슈팅 + 보호막 + 자석 + 콤보) ====================
+    function initJetpackFlyGame() {
       const box = document.getElementById("arenaContainer");
       box.innerHTML = `
-        <div class="arena-title">${isFoodMode ? "🐉 여행 먹방 뱀 키우기" : "🐍 네온 지렁이 키우기"}</div>
-        <div class="arena-rule">
-          ${isFoodMode
-            ? "화면을 드래그해 방향 조종! 라멘·초밥(🍜🍣)을 먹고 폭탄(💣)과 경쟁 뱀 몸통을 피하세요."
-            : "화면을 드래그해 방향 조종! 빛나는 먹이를 먹고 AI 지렁이 머리를 내 몸통에 부딪히게 유도하세요!"}
+        <div class="arena-title">🚀 제트팩 비행 어드벤처 PRO</div>
+        <div class="arena-rule">누르면 상승, 떼면 하강! 자동 레이저로 소행성을 부수고 보호막(🛡️)·자석(🧲)·보석(💎)을 모으세요.</div>
+        <div class="hud-strip">
+          <span>점수: <strong id="jpScore" style="color:#fbbf24; font-size:15px;">0</strong></span>
+          <span>콤보: <strong id="jpCombo" style="color:#38bdf8;">x1</strong></span>
+          <div style="display:flex; gap:5px;">
+            <span id="jpShieldTag" class="buff-pill" style="background:#0284c7; color:#fff; display:none;">🛡️ 보호막 ON</span>
+            <span id="jpMagTag" class="buff-pill" style="background:#db2777; color:#fff; display:none;">🧲 자석</span>
+          </div>
         </div>
-        <div style="display:flex; justify-content:space-around; margin-bottom:8px; font-weight:900; font-size:14px;">
+        <canvas id="jetCanvas" class="game-canvas" width="460" height="270"></canvas>
+        <div class="pad-bar">
+          <button type="button" id="jpThrustBtn" class="pad-boost">🔥 누르고 있으면 상승 (HOLD)</button>
+        </div>
+        <div id="jpResult"></div>
+      `;
+
+      const canvas = document.getElementById("jetCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const ship = { x: 78, y: 135, r: 14, vy: 0, tilt: 0, shield: false, magnetTimer: 0 };
+      let thrusting = false;
+      let dist = 0;
+      let bonusPts = 0;
+      let combo = 1;
+      let comboTimer = 0;
+      let shakeTime = 0;
+      let tick = 0;
+      let gameOver = false;
+
+      let bullets = [];
+      let asteroids = [];
+      let gates = [];
+      let pickups = [];
+      let particles = [];
+      let popups = [];
+
+      const stars = Array.from({ length: 48 }, () => ({
+        x: Math.random() * canvas.width,
+        y: Math.random() * canvas.height,
+        size: 1 + Math.random() * 2.2,
+        layer: 1 + Math.floor(Math.random() * 3),
+        alpha: 0.35 + Math.random() * 0.65
+      }));
+
+      function setThrust(val) {
+        if (val && !thrusting && !gameOver) SFX.jet();
+        thrusting = val;
+        const btn = document.getElementById("jpThrustBtn");
+        if (btn) btn.classList.toggle("pressed", val);
+      }
+
+      const btn = document.getElementById("jpThrustBtn");
+      [canvas, btn].forEach(el => {
+        el.addEventListener("pointerdown", e => { e.preventDefault(); setThrust(true); });
+        el.addEventListener("pointerup", e => { e.preventDefault(); setThrust(false); });
+        el.addEventListener("pointerleave", () => setThrust(false));
+        el.addEventListener("pointercancel", () => setThrust(false));
+      });
+
+      const kDown = e => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); setThrust(true); } };
+      const kUp = e => { if (e.code === "Space" || e.code === "ArrowUp") { setThrust(false); } };
+      window.addEventListener("keydown", kDown);
+      window.addEventListener("keyup", kUp);
+      activeKeyHandlers.push({ down: kDown, up: kUp });
+
+      function spawnParticles(x, y, color, count, speedScale) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (0.8 + Math.random() * 3.2) * (speedScale || 1);
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            r: 1.8 + Math.random() * 3,
+            color,
+            life: 22 + Math.floor(Math.random() * 14),
+            maxLife: 36
+          });
+        }
+      }
+
+      function addPopup(x, y, text, color) {
+        popups.push({ x, y, text, color: color || "#fde047", life: 36 });
+      }
+
+      function createAsteroid(x, y, r, hp) {
+        const verts = [];
+        const sides = 9;
+        for (let i = 0; i < sides; i++) {
+          const a = (i / sides) * Math.PI * 2;
+          verts.push({ a, dist: r * (0.78 + Math.random() * 0.32) });
+        }
+        asteroids.push({
+          x, y, r, hp, maxHp: hp,
+          rot: Math.random() * Math.PI * 2,
+          rotSpd: (Math.random() - 0.5) * 0.06,
+          vy: (Math.random() - 0.5) * 0.9,
+          verts
+        });
+      }
+
+      function triggerHit(hitX, hitY) {
+        if (ship.shield) {
+          ship.shield = false;
+          shakeTime = 12;
+          SFX.shieldBreak();
+          spawnParticles(hitX, hitY, "#38bdf8", 22, 1.4);
+          addPopup(ship.x + 20, ship.y - 20, "🛡️ 보호막 방어!", "#38bdf8");
+        } else {
+          gameOver = true;
+          shakeTime = 20;
+          SFX.boom();
+          spawnParticles(ship.x, ship.y, "#f97316", 35, 1.8);
+          spawnParticles(ship.x, ship.y, "#fde047", 20, 1.3);
+        }
+      }
+
+      function loop() {
+        tick++;
+        const level = 1 + Math.floor(tick / 650);
+        const baseSpeed = Math.min(7.8, 3.9 + tick / 850);
+
+        if (!gameOver) {
+          if (thrusting && tick % 6 === 0) SFX.jet();
+
+          dist += baseSpeed * 0.25;
+          if (comboTimer > 0) {
+            comboTimer--;
+            if (comboTimer === 0) combo = 1;
+          }
+          if (ship.magnetTimer > 0) ship.magnetTimer--;
+
+          if (thrusting) ship.vy -= 0.56;
+          else ship.vy += 0.44;
+          ship.vy = Math.max(-6.4, Math.min(6.4, ship.vy));
+          ship.y += ship.vy;
+          ship.tilt = ship.vy * 0.065;
+
+          if (ship.y < 20) { ship.y = 20; ship.vy = 0; }
+          if (ship.y > canvas.height - 20) { ship.y = canvas.height - 20; ship.vy = 0; }
+
+          if (tick % 2 === 0) {
+            particles.push({
+              x: ship.x - 16,
+              y: ship.y + (Math.random() * 6 - 3),
+              vx: -2.8 - Math.random() * 2,
+              vy: (Math.random() - 0.5) * 1.2 + (thrusting ? 1.5 : 0),
+              r: thrusting ? 4.2 : 2.4,
+              color: thrusting ? "#fb923c" : "#38bdf8",
+              life: 14,
+              maxLife: 14
+            });
+          }
+
+          if (tick % 16 === 0) {
+            SFX.laser();
+            bullets.push({ x: ship.x + 18, y: ship.y, vx: 10.5 });
+          }
+
+          const astInterval = Math.max(32, Math.floor(64 - level * 3));
+          if (tick % astInterval === 0) {
+            const isBig = Math.random() < 0.35 && level >= 2;
+            const r = isBig ? 23 : 15;
+            const hp = isBig ? 3 : 1;
+            createAsteroid(canvas.width + 30, 30 + Math.random() * (canvas.height - 60), r, hp);
+          }
+
+          if (tick % 175 === 0) {
+            const fromTop = Math.random() < 0.5;
+            const gateH = 72 + Math.min(28, level * 4);
+            gates.push({
+              x: canvas.width + 20,
+              y: fromTop ? 0 : (canvas.height - gateH),
+              w: 16,
+              h: gateH
+            });
+          }
+
+          if (tick % 38 === 0) {
+            const roll = Math.random();
+            let item = { type: "STAR", emoji: "⭐", pts: 30, r: 12 };
+            if (roll < 0.08 && !ship.shield) {
+              item = { type: "SHIELD", emoji: "🛡️", pts: 80, r: 14 };
+            } else if (roll < 0.16 && ship.magnetTimer <= 0) {
+              item = { type: "MAGNET", emoji: "🧲", pts: 80, r: 14 };
+            } else if (roll < 0.34) {
+              item = { type: "GEM", emoji: "💎", pts: 100, r: 13 };
+            }
+            pickups.push({
+              x: canvas.width + 20,
+              y: 28 + Math.random() * (canvas.height - 56),
+              ...item,
+              taken: false
+            });
+          }
+        }
+
+        for (let b = bullets.length - 1; b >= 0; b--) {
+          const bl = bullets[b];
+          bl.x += bl.vx;
+          if (bl.x > canvas.width + 20) { bullets.splice(b, 1); continue; }
+
+          for (let a = asteroids.length - 1; a >= 0; a--) {
+            const ast = asteroids[a];
+            if (Math.hypot(bl.x - ast.x, bl.y - ast.y) < ast.r + 5) {
+              bullets.splice(b, 1);
+              ast.hp--;
+              spawnParticles(bl.x, bl.y, "#38bdf8", 5, 0.7);
+              if (ast.hp <= 0) {
+                SFX.boom();
+                const pts = ast.maxHp > 1 ? 90 : 40;
+                bonusPts += pts;
+                spawnParticles(ast.x, ast.y, "#94a3b8", 16, 1.2);
+                addPopup(ast.x, ast.y, "💥+" + pts, "#38bdf8");
+                asteroids.splice(a, 1);
+              }
+              break;
+            }
+          }
+        }
+
+        for (let a = asteroids.length - 1; a >= 0; a--) {
+          const ast = asteroids[a];
+          ast.x -= baseSpeed * 1.12;
+          ast.y += ast.vy;
+          ast.rot += ast.rotSpd;
+          if (ast.y < ast.r || ast.y > canvas.height - ast.r) ast.vy *= -1;
+          if (ast.x < -40) { asteroids.splice(a, 1); continue; }
+
+          if (!gameOver && Math.hypot(ship.x - ast.x, ship.y - ast.y) < ship.r + ast.r - 4) {
+            asteroids.splice(a, 1);
+            triggerHit(ast.x, ast.y);
+          }
+        }
+
+        for (let g = gates.length - 1; g >= 0; g--) {
+          const gt = gates[g];
+          gt.x -= baseSpeed;
+          if (gt.x + gt.w < -20) { gates.splice(g, 1); continue; }
+
+          if (!gameOver) {
+            const nearX = Math.max(gt.x, Math.min(ship.x, gt.x + gt.w));
+            const nearY = Math.max(gt.y, Math.min(ship.y, gt.y + gt.h));
+            if (Math.hypot(ship.x - nearX, ship.y - nearY) < ship.r - 2) {
+              gates.splice(g, 1);
+              triggerHit(ship.x, ship.y);
+            }
+          }
+        }
+
+        for (let p = pickups.length - 1; p >= 0; p--) {
+          const pk = pickups[p];
+          pk.x -= baseSpeed;
+
+          if (!gameOver && ship.magnetTimer > 0 && (pk.type === "STAR" || pk.type === "GEM")) {
+            const dx = ship.x - pk.x;
+            const dy = ship.y - pk.y;
+            const d = Math.hypot(dx, dy);
+            if (d < 170 && d > 0) {
+              pk.x += (dx / d) * 6.5;
+              pk.y += (dy / d) * 6.5;
+            }
+          }
+
+          if (pk.x < -30) { pickups.splice(p, 1); continue; }
+
+          if (!gameOver && !pk.taken && Math.hypot(ship.x - pk.x, ship.y - pk.y) < ship.r + pk.r + 4) {
+            pk.taken = true;
+            if (pk.type === "SHIELD") {
+              SFX.star();
+              ship.shield = true;
+              bonusPts += pk.pts;
+              addPopup(pk.x, pk.y, "🛡️ 보호막 장착!", "#38bdf8");
+            } else if (pk.type === "MAGNET") {
+              SFX.star();
+              ship.magnetTimer = 420;
+              bonusPts += pk.pts;
+              addPopup(pk.x, pk.y, "🧲 자석 발동!", "#f472b6");
+            } else {
+              if (pk.type === "GEM") SFX.star();
+              else SFX.coin();
+              const gained = pk.pts * combo;
+              bonusPts += gained;
+              combo = Math.min(5, combo + 1);
+              comboTimer = 140;
+              addPopup(pk.x, pk.y, `+${gained} (x${combo})`, pk.type === "GEM" ? "#38bdf8" : "#fde047");
+            }
+            pickups.splice(p, 1);
+          }
+        }
+
+        const totalScore = Math.floor(dist) * 2 + bonusPts;
+        if (!gameOver) {
+          document.getElementById("jpScore").textContent = totalScore.toLocaleString();
+          document.getElementById("jpCombo").textContent = "x" + combo;
+          document.getElementById("jpShieldTag").style.display = ship.shield ? "inline-flex" : "none";
+          document.getElementById("jpMagTag").style.display = ship.magnetTimer > 0 ? "inline-flex" : "none";
+        }
+
+        ctx.save();
+        if (shakeTime > 0) {
+          shakeTime--;
+          ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+        }
+
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        bgGrad.addColorStop(0, "#050814");
+        bgGrad.addColorStop(0.5, "#0b132b");
+        bgGrad.addColorStop(1, "#111827");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        const nebX = canvas.width - ((tick * 0.4) % (canvas.width + 260)) + 130;
+        const nebGrad = ctx.createRadialGradient(nebX, 85, 10, nebX, 85, 130);
+        nebGrad.addColorStop(0, "rgba(56, 189, 248, 0.13)");
+        nebGrad.addColorStop(1, "rgba(56, 189, 248, 0)");
+        ctx.fillStyle = nebGrad;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        for (const st of stars) {
+          st.x -= st.layer * 0.65;
+          if (st.x < 0) { st.x = canvas.width; st.y = Math.random() * canvas.height; }
+          ctx.fillStyle = `rgba(255, 255, 255, ${st.alpha})`;
+          ctx.fillRect(st.x, st.y, st.size, st.size);
+        }
+
+        for (const bl of bullets) {
+          ctx.fillStyle = "#38bdf8";
+          ctx.shadowColor = "#38bdf8";
+          ctx.shadowBlur = 8;
+          ctx.fillRect(bl.x - 8, bl.y - 2, 16, 4);
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(bl.x - 4, bl.y - 1, 10, 2);
+          ctx.shadowBlur = 0;
+        }
+
+        for (const gt of gates) {
+          ctx.fillStyle = "rgba(239, 68, 68, 0.25)";
+          ctx.fillRect(gt.x, gt.y, gt.w, gt.h);
+          ctx.strokeStyle = "#ef4444";
+          ctx.lineWidth = 2.5;
+          ctx.shadowColor = "#ef4444";
+          ctx.shadowBlur = 10;
+          ctx.strokeRect(gt.x, gt.y, gt.w, gt.h);
+          ctx.beginPath();
+          ctx.moveTo(gt.x + gt.w / 2, gt.y);
+          ctx.lineTo(gt.x + gt.w / 2 + (Math.random() - 0.5) * 8, gt.y + gt.h / 2);
+          ctx.lineTo(gt.x + gt.w / 2, gt.y + gt.h);
+          ctx.strokeStyle = "#fef08a";
+          ctx.stroke();
+          ctx.shadowBlur = 0;
+        }
+
+        for (const ast of asteroids) {
+          ctx.save();
+          ctx.translate(ast.x, ast.y);
+          ctx.rotate(ast.rot);
+          ctx.beginPath();
+          ast.verts.forEach((v, idx) => {
+            const vx = Math.cos(v.a) * v.dist;
+            const vy = Math.sin(v.a) * v.dist;
+            if (idx === 0) ctx.moveTo(vx, vy);
+            else ctx.lineTo(vx, vy);
+          });
+          ctx.closePath();
+          ctx.fillStyle = ast.maxHp > 1 ? "#475569" : "#64748b";
+          ctx.fill();
+          ctx.strokeStyle = ast.maxHp > 1 ? "#fbbf24" : "#cbd5e1";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = "rgba(15, 23, 42, 0.45)";
+          ctx.beginPath();
+          ctx.arc(-ast.r * 0.25, -ast.r * 0.2, ast.r * 0.24, 0, Math.PI * 2);
+          ctx.arc(ast.r * 0.28, ast.r * 0.22, ast.r * 0.18, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "22px sans-serif";
+        for (const pk of pickups) {
+          const bob = Math.sin(tick * 0.12 + pk.x * 0.05) * 3;
+          ctx.fillText(pk.emoji, pk.x, pk.y + bob);
+        }
+
+        if (!gameOver) {
+          ctx.save();
+          ctx.translate(ship.x, ship.y);
+          ctx.rotate(ship.tilt);
+
+          if (ship.magnetTimer > 0) {
+            ctx.beginPath();
+            ctx.arc(0, 0, 26 + Math.sin(tick * 0.2) * 3, 0, Math.PI * 2);
+            ctx.strokeStyle = "rgba(244, 114, 182, 0.5)";
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+
+          if (ship.shield) {
+            ctx.beginPath();
+            ctx.arc(0, 0, 22, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+            ctx.fill();
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+          }
+
+          ctx.fillStyle = "#ef4444";
+          ctx.beginPath();
+          ctx.moveTo(-12, -4);
+          ctx.lineTo(-18, -14);
+          ctx.lineTo(2, -4);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.moveTo(-12, 4);
+          ctx.lineTo(-18, 14);
+          ctx.lineTo(2, 4);
+          ctx.closePath();
+          ctx.fill();
+
+          ctx.fillStyle = "#f8fafc";
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 18, 9, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = "#0284c7";
+          ctx.beginPath();
+          ctx.ellipse(5, -1, 7, 4.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#bae6fd";
+          ctx.beginPath();
+          ctx.ellipse(6, -2, 3.5, 1.8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.restore();
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx;
+          pt.y += pt.vy;
+          pt.life--;
+          ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.globalAlpha = 1;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        ctx.font = "900 13px sans-serif";
+        for (let u = popups.length - 1; u >= 0; u--) {
+          const pop = popups[u];
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          pop.y -= 0.9;
+          pop.life--;
+          if (pop.life <= 0) popups.splice(u, 1);
+        }
+
+        ctx.restore();
+
+        if (gameOver) {
+          if (shakeTime <= 0) {
+            submitScore("jetpack_fly", totalScore);
+            const grade = totalScore >= 2000
+              ? "🛸 은하계 전설의 에이스 파일럿!"
+              : (totalScore >= 1000 ? "🚀 베테랑 우주 조종사!" : "⭐ 첫 우주 비행 완수!");
+            const shareMsg = `🚀 [제트팩 비행 어드벤처 PRO] ${playerNick} 점수: ${totalScore.toLocaleString()}점 (${grade}) — 이 기록 깰 사람?`;
+            document.getElementById("jpResult").innerHTML = renderResultBox(
+              "jetpack_fly",
+              grade,
+              `최종 비행 점수: ${totalScore.toLocaleString()}점`,
+              shareMsg,
+              "initJetpackFlyGame"
+            );
+            return;
+          }
+        }
+        activeAnimFrame = requestAnimationFrame(loop);
+      }
+      activeAnimFrame = requestAnimationFrame(loop);
+    }
+
+    // ==================== 2. 여행 먹방 뱀 키우기 (회전 레이저 장애물 + 대시 게이지 바) ====================
+    function initFoodWormGame() {
+      const box = document.getElementById("arenaContainer");
+      box.innerHTML = `
+        <div class="arena-title">🐉 여행 먹방 뱀 키우기 PRO</div>
+        <div class="arena-rule">회전 레이저(🚨)와 폭탄(💣)을 피해 먹방을 즐기세요! 상대를 레이저·몸통에 유인하면 격파!</div>
+        <div class="hud-strip">
           <span>점수: <strong id="wmScore" style="color:#fbbf24;">0점</strong></span>
-          <span>길이: <strong id="wmLen" style="color:#34d399;">15</strong></span>
+          <span>길이: <strong id="wmLen" style="color:#34d399;">16</strong></span>
           <span>격파: <strong id="wmKills" style="color:#f472b6;">0마리</strong></span>
         </div>
         <canvas id="wormCanvas" class="game-canvas" width="440" height="440"></canvas>
         <div class="pad-bar">
-          <button type="button" id="wmBoostBtn" class="pad-boost">⚡ 부스터 가속 (누르고 있기)</button>
+          <div class="dash-gauge-wrap">
+            <span class="dash-gauge-label">⚡ 대시 에너지</span>
+            <div class="dash-gauge-track">
+              <div id="wmDashFill" class="dash-gauge-fill"></div>
+            </div>
+            <span id="wmDashPct" class="dash-gauge-pct">100%</span>
+          </div>
+          <button type="button" id="wmBoostBtn" class="pad-boost">⚡ 부스터 대시 (누르고 있기)</button>
         </div>
         <div id="wormResult"></div>
       `;
@@ -839,7 +1392,6 @@
       const canvas = document.getElementById("wormCanvas");
       const ctx = canvas.getContext("2d");
 
-      // 월드 맵 크기 (넓은 아레나 + 미니맵 지원)
       const WORLD_SIZE = 1500;
       const SEG_DIST = 6.5;
 
@@ -852,13 +1404,20 @@
         { head: "#fb7185", body: ["#f43f5e", "#e11d48", "#fda4af"], glow: "rgba(251, 113, 133, 0.45)" }
       ];
 
-      const AI_NAMES = ["후쿠오카킹", "다낭러버", "초밥장인", "라멘헌터", "불꽃지렁이", "네온드래곤", "여행고수"];
+      const AI_NAMES = ["후쿠오카킹", "다낭러버", "초밥장인", "라멘헌터", "불꽃뱀", "드래곤", "여행고수"];
       const FOOD_ITEMS = [
-        { emoji: "🍙", pts: 15, grow: 1.5 },
-        { emoji: "🐙", pts: 25, grow: 2.0 },
-        { emoji: "🍜", pts: 40, grow: 3.0 },
-        { emoji: "🍣", pts: 60, grow: 4.0 },
-        { emoji: "👑", pts: 150, grow: 7.0 }
+        { emoji: "🍙", pts: 15, grow: 1.5, energy: 6 },
+        { emoji: "🐙", pts: 25, grow: 2.0, energy: 9 },
+        { emoji: "🍜", pts: 40, grow: 3.0, energy: 14 },
+        { emoji: "🍣", pts: 60, grow: 4.0, energy: 18 },
+        { emoji: "👑", pts: 150, grow: 7.0, energy: 35 }
+      ];
+
+      // 회전하는 레이저 장애물 3기 (맵 중앙, 좌상단, 우하단 구역)
+      const lasers = [
+        { x: WORLD_SIZE * 0.5, y: WORLD_SIZE * 0.34, armLen: 135, angle: 0, rotSpd: 0.016 },
+        { x: WORLD_SIZE * 0.32, y: WORLD_SIZE * 0.68, armLen: 125, angle: 1.2, rotSpd: -0.019 },
+        { x: WORLD_SIZE * 0.68, y: WORLD_SIZE * 0.68, armLen: 125, angle: 2.4, rotSpd: 0.018 }
       ];
 
       function createSnake(x, y, len, paletteIdx, name, isPlayer) {
@@ -874,6 +1433,7 @@
           targetAngle: angle,
           speed: isPlayer ? 2.8 : 2.45,
           boosting: false,
+          dashEnergy: 100,
           radius: 11,
           targetLen: len,
           segments,
@@ -882,7 +1442,8 @@
         };
       }
 
-      const player = createSnake(WORLD_SIZE / 2, WORLD_SIZE / 2, 16, 0, playerNick, true);
+      // 플레이어는 레이저에서 안전한 중앙 하단부에서 시작
+      const player = createSnake(WORLD_SIZE * 0.5, WORLD_SIZE * 0.55, 16, 0, playerNick, true);
       let bots = [];
       for (let b = 0; b < 7; b++) {
         let bx = 200 + Math.random() * (WORLD_SIZE - 400);
@@ -899,45 +1460,30 @@
       let tick = 0;
 
       function spawnFood(x, y, bigVal) {
-        if (isFoodMode) {
-          const item = bigVal
-            ? FOOD_ITEMS[3 + Math.floor(Math.random() * 2)]
-            : FOOD_ITEMS[Math.floor(Math.random() * 4)];
-          foods.push({
-            x: x !== undefined ? x : (60 + Math.random() * (WORLD_SIZE - 120)),
-            y: y !== undefined ? y : (60 + Math.random() * (WORLD_SIZE - 120)),
-            emoji: item.emoji,
-            pts: bigVal ? item.pts * 1.5 : item.pts,
-            grow: bigVal ? item.grow * 1.5 : item.grow,
-            r: bigVal ? 16 : 12,
-            phase: Math.random() * Math.PI * 2
-          });
-        } else {
-          const colors = ["#38bdf8", "#fbbf24", "#f472b6", "#34d399", "#a78bfa", "#fb923c"];
-          foods.push({
-            x: x !== undefined ? x : (50 + Math.random() * (WORLD_SIZE - 100)),
-            y: y !== undefined ? y : (50 + Math.random() * (WORLD_SIZE - 100)),
-            color: colors[Math.floor(Math.random() * colors.length)],
-            pts: bigVal ? 45 : 12,
-            grow: bigVal ? 3.2 : 1.2,
-            r: bigVal ? 9.5 : (5 + Math.random() * 2.5),
-            phase: Math.random() * Math.PI * 2
-          });
-        }
+        const item = bigVal
+          ? FOOD_ITEMS[3 + Math.floor(Math.random() * 2)]
+          : FOOD_ITEMS[Math.floor(Math.random() * 4)];
+        foods.push({
+          x: x !== undefined ? x : (60 + Math.random() * (WORLD_SIZE - 120)),
+          y: y !== undefined ? y : (60 + Math.random() * (WORLD_SIZE - 120)),
+          emoji: item.emoji,
+          pts: bigVal ? item.pts * 1.5 : item.pts,
+          grow: bigVal ? item.grow * 1.5 : item.grow,
+          energy: bigVal ? item.energy * 1.5 : item.energy,
+          r: bigVal ? 16 : 12,
+          phase: Math.random() * Math.PI * 2
+        });
       }
 
       for (let i = 0; i < 160; i++) spawnFood();
-      if (isFoodMode) {
-        for (let m = 0; m < 14; m++) {
-          bombs.push({
-            x: 120 + Math.random() * (WORLD_SIZE - 240),
-            y: 120 + Math.random() * (WORLD_SIZE - 240),
-            r: 15
-          });
-        }
+      for (let m = 0; m < 12; m++) {
+        bombs.push({
+          x: 120 + Math.random() * (WORLD_SIZE - 240),
+          y: 120 + Math.random() * (WORLD_SIZE - 240),
+          r: 15
+        });
       }
 
-      // 포인터/터치 조향 & 키보드 조향
       let pointerActive = false;
       function updateAim(clientX, clientY) {
         const rect = canvas.getBoundingClientRect();
@@ -964,8 +1510,10 @@
       const boostBtn = document.getElementById("wmBoostBtn");
       boostBtn.addEventListener("pointerdown", e => {
         e.preventDefault();
-        player.boosting = true;
-        boostBtn.classList.add("pressed");
+        if (player.dashEnergy > 5) {
+          player.boosting = true;
+          boostBtn.classList.add("pressed");
+        }
       });
       const stopBoost = () => {
         player.boosting = false;
@@ -979,7 +1527,10 @@
       const kDown = e => {
         if (e.code === "ArrowLeft") keyState.left = true;
         if (e.code === "ArrowRight") keyState.right = true;
-        if (e.code === "Space") { e.preventDefault(); player.boosting = true; }
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (player.dashEnergy > 5) player.boosting = true;
+        }
       };
       const kUp = e => {
         if (e.code === "ArrowLeft") keyState.left = false;
@@ -989,6 +1540,28 @@
       window.addEventListener("keydown", kDown);
       window.addEventListener("keyup", kUp);
       activeKeyHandlers.push({ down: kDown, up: kUp });
+
+      // 선분과 원(뱀 머리) 사이의 최단 거리 계산 (회전 레이저 충돌 판정용)
+      function distToSegment(px, py, x1, y1, x2, y2) {
+        const l2 = (x2 - x1) * (x2 - x1) + (y2 - y1) * (y2 - y1);
+        if (l2 === 0) return Math.hypot(px - x1, py - y1);
+        let t = ((px - x1) * (x2 - x1) + (py - y1) * (y2 - y1)) / l2;
+        t = Math.max(0, Math.min(1, t));
+        return Math.hypot(px - (x1 + t * (x2 - x1)), py - (y1 + t * (y2 - y1)));
+      }
+
+      function hitsAnyLaser(hx, hy, radius) {
+        for (const lz of lasers) {
+          const x1 = lz.x - Math.cos(lz.angle) * lz.armLen;
+          const y1 = lz.y - Math.sin(lz.angle) * lz.armLen;
+          const x2 = lz.x + Math.cos(lz.angle) * lz.armLen;
+          const y2 = lz.y + Math.sin(lz.angle) * lz.armLen;
+          if (distToSegment(hx, hy, x1, y1, x2, y2) < radius + 5) {
+            return true;
+          }
+        }
+        return false;
+      }
 
       function turnTowards(cur, target, maxTurn) {
         let diff = target - cur;
@@ -1002,11 +1575,22 @@
         if (sn.isPlayer) {
           if (keyState.left) player.targetAngle -= 0.085;
           if (keyState.right) player.targetAngle += 0.085;
+
+          if (sn.boosting) {
+            sn.dashEnergy = Math.max(0, sn.dashEnergy - 0.65);
+            if (sn.dashEnergy <= 0) {
+              sn.boosting = false;
+              boostBtn.classList.remove("pressed");
+            }
+          } else {
+            sn.dashEnergy = Math.min(100, sn.dashEnergy + 0.25);
+          }
         }
 
-        const isBoost = sn.boosting && sn.targetLen > 12;
-        const spd = isBoost ? sn.speed * 1.65 : sn.speed;
-        if (isBoost && tick % 8 === 0) {
+        const isBoost = sn.boosting && (sn.isPlayer ? sn.dashEnergy > 0 : sn.targetLen > 12);
+        const spd = isBoost ? sn.speed * 1.72 : sn.speed;
+
+        if (isBoost && !sn.isPlayer && tick % 8 === 0) {
           sn.targetLen = Math.max(12, sn.targetLen - 0.35);
           const tail = sn.segments[sn.segments.length - 1];
           spawnFood(tail.x, tail.y, false);
@@ -1019,7 +1603,6 @@
 
         sn.segments.unshift({ x: nx, y: ny });
 
-        // 세그먼트 간격 보정
         for (let i = 1; i < sn.segments.length; i++) {
           const prev = sn.segments[i - 1];
           const cur = sn.segments[i];
@@ -1049,17 +1632,31 @@
         if (gameOver) return;
         tick++;
 
-        // AI 봇 조향
+        // 회전 레이저 각도 업데이트
+        for (const lz of lasers) {
+          lz.angle += lz.rotSpd;
+        }
+
+        // AI 봇 조향 (벽 + 레이저 회피 포함)
         for (const bot of bots) {
           bot.aiTimer--;
           const bh = bot.segments[0];
-          // 벽 회피
+          let nearLaser = null;
+          for (const lz of lasers) {
+            if (Math.hypot(bh.x - lz.x, bh.y - lz.y) < lz.armLen + 45) {
+              nearLaser = lz;
+              break;
+            }
+          }
+
           if (bh.x < 140 || bh.x > WORLD_SIZE - 140 || bh.y < 140 || bh.y > WORLD_SIZE - 140) {
             bot.targetAngle = Math.atan2(WORLD_SIZE / 2 - bh.y, WORLD_SIZE / 2 - bh.x);
             bot.aiTimer = 25;
+          } else if (nearLaser) {
+            bot.targetAngle = Math.atan2(bh.y - nearLaser.y, bh.x - nearLaser.x);
+            bot.aiTimer = 18;
           } else if (bot.aiTimer <= 0) {
             bot.aiTimer = 20 + Math.floor(Math.random() * 30);
-            // 가까운 먹이 추적
             let nearest = null, bestD = 320;
             for (let f = 0; f < foods.length; f += 3) {
               const d = Math.hypot(foods[f].x - bh.x, foods[f].y - bh.y);
@@ -1078,13 +1675,14 @@
 
         const pHead = player.segments[0];
 
-        // 1. 플레이어 벽 충돌 체크
+        // 1. 플레이어 벽 충돌 또는 회전 레이저 충돌 체크
         if (pHead.x < player.radius || pHead.x > WORLD_SIZE - player.radius ||
-            pHead.y < player.radius || pHead.y > WORLD_SIZE - player.radius) {
+            pHead.y < player.radius || pHead.y > WORLD_SIZE - player.radius ||
+            hitsAnyLaser(pHead.x, pHead.y, player.radius - 2)) {
           gameOver = true;
         }
 
-        // 2. 먹이 섭취 체크 (플레이어 + 봇)
+        // 2. 먹이 섭취 체크 (대시 에너지 충전 포함)
         const allSnakes = [player, ...bots];
         for (const sn of allSnakes) {
           const sh = sn.segments[0];
@@ -1094,6 +1692,7 @@
               sn.targetLen += fd.grow;
               if (sn.isPlayer) {
                 score += Math.round(fd.pts);
+                sn.dashEnergy = Math.min(100, sn.dashEnergy + fd.energy);
                 if (fd.pts >= 60) SFX.star();
                 else SFX.coin();
               }
@@ -1103,37 +1702,35 @@
         }
         while (foods.length < 155) spawnFood();
 
-        // 3. 먹방 모드 폭탄 충돌 체크
-        if (isFoodMode) {
-          for (let m = bombs.length - 1; m >= 0; m--) {
-            const bm = bombs[m];
-            if (Math.hypot(pHead.x - bm.x, pHead.y - bm.y) < player.radius + bm.r - 3) {
-              SFX.bad();
-              bombs.splice(m, 1);
-              bombs.push({ x: 120 + Math.random() * (WORLD_SIZE - 240), y: 120 + Math.random() * (WORLD_SIZE - 240), r: 15 });
-              if (player.targetLen <= 14) {
-                gameOver = true;
-              } else {
-                player.targetLen = Math.max(12, Math.floor(player.targetLen * 0.65));
-                score = Math.max(0, score - 120);
-                showToast("💥 폭탄 충돌! 길이 감소 & -120점");
-              }
+        // 3. 폭탄 충돌 체크
+        for (let m = bombs.length - 1; m >= 0; m--) {
+          const bm = bombs[m];
+          if (Math.hypot(pHead.x - bm.x, pHead.y - bm.y) < player.radius + bm.r - 3) {
+            SFX.bad();
+            bombs.splice(m, 1);
+            bombs.push({ x: 120 + Math.random() * (WORLD_SIZE - 240), y: 120 + Math.random() * (WORLD_SIZE - 240), r: 15 });
+            if (player.targetLen <= 14) {
+              gameOver = true;
+            } else {
+              player.targetLen = Math.max(12, Math.floor(player.targetLen * 0.65));
+              score = Math.max(0, score - 120);
+              showToast("💥 폭탄 충돌! 길이 감소 & -120점");
             }
           }
         }
 
-        // 4. 지렁이 간 충돌 판정 (내 머리가 봇 몸통에 닿으면 게임오버 / 봇 머리가 내 몸통에 닿으면 봇 격파!)
+        // 4. 경쟁 뱀 충돌 및 회전 레이저 격파 판정
         for (let bIdx = bots.length - 1; bIdx >= 0; bIdx--) {
           const bot = bots[bIdx];
           const bHead = bot.segments[0];
           let botDead = false;
+          let killedByPlayer = false;
 
-          // 봇 벽 충돌
-          if (bHead.x < 15 || bHead.x > WORLD_SIZE - 15 || bHead.y < 15 || bHead.y > WORLD_SIZE - 15) {
+          if (bHead.x < 15 || bHead.x > WORLD_SIZE - 15 || bHead.y < 15 || bHead.y > WORLD_SIZE - 15 ||
+              hitsAnyLaser(bHead.x, bHead.y, bot.radius - 2)) {
             botDead = true;
           }
 
-          // 플레이어 머리가 봇 몸통에 부딪힘
           for (let s = 1; s < bot.segments.length; s++) {
             const seg = bot.segments[s];
             if (Math.hypot(pHead.x - seg.x, pHead.y - seg.y) < player.radius + bot.radius - 4) {
@@ -1142,25 +1739,27 @@
             }
           }
 
-          // 봇 머리가 플레이어 몸통에 부딪힘 -> 봇 격파!
           if (!botDead) {
             for (let ps = 1; ps < player.segments.length; ps++) {
               const pSeg = player.segments[ps];
               if (Math.hypot(bHead.x - pSeg.x, bHead.y - pSeg.y) < bot.radius + player.radius - 3) {
                 botDead = true;
-                kills++;
-                score += 200;
-                SFX.stomp();
-                showToast("🔥 [" + bot.name + "] 격파! +200점 보너스");
+                killedByPlayer = true;
                 break;
               }
             }
           }
 
           if (botDead) {
+            if (killedByPlayer) {
+              kills++;
+              score += 200;
+              player.dashEnergy = Math.min(100, player.dashEnergy + 40);
+              SFX.stomp();
+              showToast("🔥 [" + bot.name + "] 격파! +200점 & 대시 충전!");
+            }
             dropLootFromSnake(bot);
             bots.splice(bIdx, 1);
-            // 새 봇 리스폰
             let rx = 180 + Math.random() * (WORLD_SIZE - 360);
             let ry = 180 + Math.random() * (WORLD_SIZE - 360);
             if (Math.hypot(rx - pHead.x, ry - pHead.y) < 300) rx = (rx + 500) % (WORLD_SIZE - 200) + 100;
@@ -1169,26 +1768,31 @@
           }
         }
 
+        // HUD & 대시 게이지 UI 업데이트
         document.getElementById("wmScore").textContent = score + "점";
         document.getElementById("wmLen").textContent = Math.floor(player.targetLen);
         document.getElementById("wmKills").textContent = kills + "마리";
 
-        // ==================== 렌더링 ====================
+        const pct = Math.round(player.dashEnergy);
+        document.getElementById("wmDashFill").style.width = pct + "%";
+        document.getElementById("wmDashPct").textContent = pct + "%";
+
+        // ==================== 캔버스 렌더링 ====================
         const camX = pHead.x - canvas.width / 2;
         const camY = pHead.y - canvas.height / 2;
 
         ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = isFoodMode ? "#0b1324" : "#060913";
+        ctx.fillStyle = "#0b1324";
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
         ctx.save();
         ctx.translate(-camX, -camY);
 
-        // 아레나 육각/격자 배경 패턴
+        // 격자 배경
         const gridStep = 44;
         const startGX = Math.floor(camX / gridStep) * gridStep;
         const startGY = Math.floor(camY / gridStep) * gridStep;
-        ctx.strokeStyle = isFoodMode ? "rgba(56, 189, 248, 0.08)" : "rgba(52, 211, 153, 0.09)";
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.08)";
         ctx.lineWidth = 1;
         for (let gx = startGX; gx < camX + canvas.width + gridStep; gx += gridStep) {
           ctx.beginPath();
@@ -1203,10 +1807,60 @@
           ctx.stroke();
         }
 
-        // 외곽 위험 레이저 경계선
+        // 외곽 경계선
         ctx.strokeStyle = "#ef4444";
         ctx.lineWidth = 6;
         ctx.strokeRect(0, 0, WORLD_SIZE, WORLD_SIZE);
+
+        // 회전하는 레이저 장애물 렌더링
+        for (const lz of lasers) {
+          if (lz.x < camX - 200 || lz.x > camX + canvas.width + 200 ||
+              lz.y < camY - 200 || lz.y > camY + canvas.height + 200) continue;
+
+          const x1 = lz.x - Math.cos(lz.angle) * lz.armLen;
+          const y1 = lz.y - Math.sin(lz.angle) * lz.armLen;
+          const x2 = lz.x + Math.cos(lz.angle) * lz.armLen;
+          const y2 = lz.y + Math.sin(lz.angle) * lz.armLen;
+
+          // 레이저 외부 글로우
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = "rgba(239, 68, 68, 0.45)";
+          ctx.lineWidth = 12;
+          ctx.lineCap = "round";
+          ctx.stroke();
+
+          // 레이저 코어 광선
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.strokeStyle = "#fef08a";
+          ctx.lineWidth = 4;
+          ctx.stroke();
+
+          // 양끝 레이저 노드
+          [ [x1, y1], [x2, y2] ].forEach(([ex, ey]) => {
+            ctx.beginPath();
+            ctx.arc(ex, ey, 6, 0, Math.PI * 2);
+            ctx.fillStyle = "#ef4444";
+            ctx.fill();
+          });
+
+          // 중앙 회전 코어 터렛
+          ctx.beginPath();
+          ctx.arc(lz.x, lz.y, 14, 0, Math.PI * 2);
+          ctx.fillStyle = "#1e293b";
+          ctx.fill();
+          ctx.strokeStyle = "#f97316";
+          ctx.lineWidth = 3;
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.arc(lz.x, lz.y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = "#ef4444";
+          ctx.fill();
+        }
 
         // 먹이 렌더링
         ctx.textAlign = "center";
@@ -1215,42 +1869,29 @@
           if (fd.x < camX - 30 || fd.x > camX + canvas.width + 30 ||
               fd.y < camY - 30 || fd.y > camY + canvas.height + 30) continue;
           const pulse = Math.sin(tick * 0.1 + fd.phase) * 1.5;
-          if (isFoodMode) {
-            ctx.font = Math.round((fd.r + pulse) * 1.7) + "px sans-serif";
-            ctx.fillText(fd.emoji, fd.x, fd.y);
-          } else {
-            ctx.beginPath();
-            ctx.arc(fd.x, fd.y, fd.r + pulse, 0, Math.PI * 2);
-            ctx.fillStyle = fd.color;
-            ctx.shadowColor = fd.color;
-            ctx.shadowBlur = 10;
-            ctx.fill();
-            ctx.shadowBlur = 0;
-          }
+          ctx.font = Math.round((fd.r + pulse) * 1.7) + "px sans-serif";
+          ctx.fillText(fd.emoji, fd.x, fd.y);
         }
 
-        // 먹방 모드 폭탄 렌더링
-        if (isFoodMode) {
-          ctx.font = "26px sans-serif";
-          for (const bm of bombs) {
-            if (bm.x < camX - 30 || bm.x > camX + canvas.width + 30 ||
-                bm.y < camY - 30 || bm.y > camY + canvas.height + 30) continue;
-            ctx.fillText("💣", bm.x, bm.y);
-          }
+        // 폭탄 렌더링
+        ctx.font = "26px sans-serif";
+        for (const bm of bombs) {
+          if (bm.x < camX - 30 || bm.x > camX + canvas.width + 30 ||
+              bm.y < camY - 30 || bm.y > camY + canvas.height + 30) continue;
+          ctx.fillText("💣", bm.x, bm.y);
         }
 
-        // 모든 지렁이 그리기 (꼬리 -> 머리 순서)
+        // 모든 뱀 렌더링
         for (const sn of [...bots, player]) {
           const head = sn.segments[0];
           if (head.x < camX - 350 || head.x > camX + canvas.width + 350 ||
               head.y < camY - 350 || head.y > camY + canvas.height + 350) continue;
 
-          // 부스터 불꽃 이펙트
-          if (sn.boosting && sn.targetLen > 12) {
+          if (sn.boosting && sn.dashEnergy > 0) {
             const tail = sn.segments[sn.segments.length - 1];
             ctx.beginPath();
-            ctx.arc(tail.x, tail.y, sn.radius * 0.9, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(251, 146, 60, 0.65)";
+            ctx.arc(tail.x, tail.y, sn.radius * 0.95, 0, Math.PI * 2);
+            ctx.fillStyle = "rgba(251, 146, 60, 0.7)";
             ctx.fill();
           }
 
@@ -1269,11 +1910,8 @@
             ctx.shadowBlur = 0;
           }
 
-          // 귀여운 눈동자 그리기
           const eyeOffset = sn.radius * 0.48;
-          const eyeAngle1 = sn.angle - 0.55;
-          const eyeAngle2 = sn.angle + 0.55;
-          [eyeAngle1, eyeAngle2].forEach(ea => {
+          [sn.angle - 0.55, sn.angle + 0.55].forEach(ea => {
             const ex = head.x + Math.cos(ea) * eyeOffset;
             const ey = head.y + Math.sin(ea) * eyeOffset;
             ctx.beginPath();
@@ -1287,7 +1925,6 @@
             ctx.fill();
           });
 
-          // 닉네임 라벨
           ctx.fillStyle = sn.isPlayer ? "#fde047" : "#cbd5e1";
           ctx.font = "800 11px sans-serif";
           ctx.fillText(sn.name, head.x, head.y - sn.radius - 10);
@@ -1295,40 +1932,50 @@
 
         ctx.restore();
 
-        // 우측 상단 미니맵 레이더
-        const mmSize = 76;
+        // 우측 상단 미니맵 (레이저 위치 포함)
+        const mmSize = 78;
         const mmX = canvas.width - mmSize - 10;
         const mmY = 10;
-        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        ctx.fillStyle = "rgba(15, 23, 42, 0.82)";
         ctx.strokeStyle = "#475569";
         ctx.lineWidth = 1.5;
         ctx.fillRect(mmX, mmY, mmSize, mmSize);
         ctx.strokeRect(mmX, mmY, mmSize, mmSize);
 
+        // 미니맵 내 레이저 코어 표시
+        for (const lz of lasers) {
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.arc(mmX + (lz.x / WORLD_SIZE) * mmSize, mmY + (lz.y / WORLD_SIZE) * mmSize, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 미니맵 내 경쟁 뱀
         for (const bot of bots) {
           const bh = bot.segments[0];
           ctx.fillStyle = "#f43f5e";
           ctx.fillRect(mmX + (bh.x / WORLD_SIZE) * mmSize - 1.5, mmY + (bh.y / WORLD_SIZE) * mmSize - 1.5, 3, 3);
         }
+
+        // 미니맵 내 플레이어
         ctx.fillStyle = "#34d399";
         ctx.beginPath();
-        ctx.arc(mmX + (pHead.x / WORLD_SIZE) * mmSize, mmY + (pHead.y / WORLD_SIZE) * mmSize, 3, 0, Math.PI * 2);
+        ctx.arc(mmX + (pHead.x / WORLD_SIZE) * mmSize, mmY + (pHead.y / WORLD_SIZE) * mmSize, 3.2, 0, Math.PI * 2);
         ctx.fill();
 
         if (gameOver) {
           SFX.gameover();
-          submitScore(gameId, score);
-          const titleLabel = isFoodMode ? "여행 먹방 뱀 키우기" : "네온 지렁이 키우기";
+          submitScore("food_worm", score);
           const grade = score >= 1500
-            ? "👑 아레나를 지배한 전설의 거대 뱀!"
-            : (score >= 700 ? "🐍 위협적인 포식자 지렁이!" : "🌱 무럭무럭 자라는 아기 지렁이!");
-          const shareMsg = `${isFoodMode ? "🐉" : "🐍"} [${titleLabel}] ${playerNick} 기록: ${score}점 (길이 ${Math.floor(player.targetLen)} / 격파 ${kills}마리 / ${grade}) — 이 기록 깰 사람?`;
+            ? "👑 레이저 아레나를 지배한 전설의 거대 뱀!"
+            : (score >= 700 ? "🐉 위협적인 미식가 뱀!" : "🌱 무럭무럭 자라는 아기 뱀!");
+          const shareMsg = `🐉 [여행 먹방 뱀 키우기 PRO] ${playerNick} 기록: ${score}점 (길이 ${Math.floor(player.targetLen)} / 격파 ${kills}마리 / ${grade}) — 이 기록 깰 사람?`;
           document.getElementById("wormResult").innerHTML = renderResultBox(
-            gameId,
+            "food_worm",
             grade,
             `최종 점수: ${score}점 (길이 ${Math.floor(player.targetLen)} · ${kills}마리 격파)`,
             shareMsg,
-            retryFn
+            "initFoodWormGame"
           );
           return;
         }
@@ -1339,154 +1986,7 @@
       activeAnimFrame = requestAnimationFrame(update);
     }
 
-    // ==================== 11. 제트팩 비행 어드벤처 ====================
-    function initJetpackFlyGame() {
-      const box = document.getElementById("arenaContainer");
-      box.innerHTML = `
-        <div class="arena-title">🚀 제트팩 비행 어드벤처</div>
-        <div class="arena-rule">화면을 누르고 있으면 상승, 손을 떼면 하강! 먹구름(⛈️)을 피해 별(⭐)·보석(💎)을 모으세요.</div>
-        <div style="font-size:16px; font-weight:900; color:#fbbf24; margin-bottom:8px;">
-          비행 점수: <span id="jpScore">0</span>점
-        </div>
-        <canvas id="jetCanvas" class="game-canvas" width="440" height="240"></canvas>
-        <div class="pad-bar">
-          <button type="button" id="jpThrustBtn" class="pad-jump" style="background:#2563eb; border-color:#93c5fd;">🔥 누르고 있으면 상승 (HOLD)</button>
-        </div>
-        <div id="jpResult"></div>
-      `;
-
-      const canvas = document.getElementById("jetCanvas");
-      const ctx = canvas.getContext("2d");
-
-      const ship = { x: 70, y: 110, r: 15, vy: 0 };
-      let thrusting = false;
-      let dist = 0;
-      let gemPts = 0;
-      let clouds = [];
-      let gems = [];
-      let tick = 0;
-      let gameOver = false;
-
-      function setThrust(val) {
-        if (val && !thrusting && !gameOver) SFX.jet();
-        thrusting = val;
-      }
-      const btn = document.getElementById("jpThrustBtn");
-      [canvas, btn].forEach(el => {
-        el.addEventListener("pointerdown", e => { e.preventDefault(); setThrust(true); });
-        el.addEventListener("pointerup", e => { e.preventDefault(); setThrust(false); });
-        el.addEventListener("pointerleave", () => setThrust(false));
-        el.addEventListener("pointercancel", () => setThrust(false));
-      });
-
-      const kDown = e => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); setThrust(true); } };
-      const kUp = e => { if (e.code === "Space" || e.code === "ArrowUp") { setThrust(false); } };
-      window.addEventListener("keydown", kDown);
-      window.addEventListener("keyup", kUp);
-      activeKeyHandlers.push({ down: kDown, up: kUp });
-
-      function loop() {
-        if (gameOver) return;
-        tick++;
-        if (thrusting && tick % 6 === 0) SFX.jet();
-
-        const speed = Math.min(7.5, 3.8 + tick / 900);
-        dist += speed * 0.25;
-        const score = Math.floor(dist) * 2 + gemPts;
-        document.getElementById("jpScore").textContent = score;
-
-        if (thrusting) ship.vy -= 0.55;
-        else ship.vy += 0.42;
-        ship.vy = Math.max(-6.5, Math.min(6.5, ship.vy));
-        ship.y += ship.vy;
-
-        if (ship.y < 18) { ship.y = 18; ship.vy = 0; }
-        if (ship.y > canvas.height - 18) { ship.y = canvas.height - 18; ship.vy = 0; }
-
-        if (tick % Math.max(36, Math.floor(65 - speed * 3)) === 0) {
-          clouds.push({
-            x: canvas.width + 25,
-            y: 25 + Math.random() * (canvas.height - 50),
-            r: 18
-          });
-        }
-        if (tick % 45 === 0) {
-          const isDia = Math.random() < 0.22;
-          gems.push({
-            x: canvas.width + 20,
-            y: 25 + Math.random() * (canvas.height - 50),
-            emoji: isDia ? "💎" : "⭐",
-            pts: isDia ? 120 : 40,
-            taken: false
-          });
-        }
-
-        for (let i = clouds.length - 1; i >= 0; i--) {
-          const c = clouds[i];
-          c.x -= speed;
-          if (c.x < -30) { clouds.splice(i, 1); continue; }
-          if (Math.hypot(ship.x - c.x, ship.y - c.y) < ship.r + c.r - 5) {
-            gameOver = true;
-          }
-        }
-
-        for (let j = gems.length - 1; j >= 0; j--) {
-          const g = gems[j];
-          g.x -= speed;
-          if (g.x < -30) { gems.splice(j, 1); continue; }
-          if (!g.taken && Math.hypot(ship.x - g.x, ship.y - g.y) < 28) {
-            if (g.pts >= 100) SFX.star();
-            else SFX.coin();
-            g.taken = true;
-            gemPts += g.pts;
-          }
-        }
-
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        ctx.fillStyle = "#090d16";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.fillStyle = "rgba(255,255,255,0.4)";
-        for (let s = 0; s < 14; s++) {
-          const sx = ((s * 73 - tick * 1.5) % canvas.width + canvas.width) % canvas.width;
-          const sy = (s * 37) % canvas.height;
-          ctx.fillRect(sx, sy, 2, 2);
-        }
-
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        ctx.font = "22px sans-serif";
-        for (const g of gems) {
-          if (!g.taken) ctx.fillText(g.emoji, g.x, g.y);
-        }
-
-        ctx.font = "32px sans-serif";
-        for (const c of clouds) {
-          ctx.fillText("⛈️", c.x, c.y);
-        }
-
-        if (thrusting) {
-          ctx.font = "18px sans-serif";
-          ctx.fillText("🔥", ship.x - 18, ship.y + 8);
-        }
-        ctx.font = "30px sans-serif";
-        ctx.fillText("🚀", ship.x, ship.y);
-
-        if (gameOver) {
-          SFX.gameover();
-          submitScore("jetpack_fly", score);
-          const grade = score >= 1200 ? "🛸 은하계 파일럿!" : (score >= 600 ? "🚀 베테랑 조종사!" : "⭐ 첫 비행 완료!");
-          const shareMsg = `🚀 [제트팩 비행 어드벤처] ${playerNick} 점수: ${score}점 (${grade}) — 이 기록 깰 사람?`;
-          document.getElementById("jpResult").innerHTML = renderResultBox("jetpack_fly", grade, `비행 점수: ${score}점`, shareMsg, "initJetpackFlyGame");
-          return;
-        }
-        activeAnimFrame = requestAnimationFrame(loop);
-      }
-      activeAnimFrame = requestAnimationFrame(loop);
-    }
-
-    // ==================== 1. 딱 10.00초 맞추기 ====================
+    // ==================== 3. 딱 10.00초 맞추기 ====================
     function initTenSecGame() {
       const box = document.getElementById("arenaContainer");
       let startTime = 0, running = false, timerId = null;
@@ -1544,7 +2044,7 @@
       };
     }
 
-    // ==================== 2. 초록불을 잡아라! ====================
+    // ==================== 4. 초록불을 잡아라! ====================
     function initReflexGame() {
       const box = document.getElementById("arenaContainer");
       let stateMode = "IDLE", greenTime = 0, waitTimer = null;
@@ -1612,7 +2112,7 @@
       };
     }
 
-    // ==================== 3. 1 to 25 스피드 터치 ====================
+    // ==================== 5. 1 to 25 스피드 터치 ====================
     function initOneTo25Game() {
       const box = document.getElementById("arenaContainer");
       let nextNum = 1, startT = 0, interval = null;
@@ -1672,7 +2172,7 @@
       });
     }
 
-    // ==================== 4. 여행 먹방 합치기 ====================
+    // ==================== 6. 여행 먹방 합치기 ====================
     function initFoodMergeGame() {
       const box = document.getElementById("arenaContainer");
       box.innerHTML = `
@@ -1807,7 +2307,7 @@
       activeAnimFrame = requestAnimationFrame(step);
     }
 
-    // ==================== 5. 다른 색깔 찾기 ====================
+    // ==================== 7. 다른 색깔 찾기 ====================
     function initColorDiffGame() {
       const box = document.getElementById("arenaContainer");
       let stage = 1, timeLeft = 30, timer = null;
@@ -1875,7 +2375,7 @@
       activeTimers.push(timer);
     }
 
-    // ==================== 6. 20초 암산 챌린지 ====================
+    // ==================== 8. 20초 암산 챌린지 ====================
     function initMathRushGame() {
       const box = document.getElementById("arenaContainer");
       let solved = 0, timeLeft = 20, ans = 0, timer = null;
@@ -1938,7 +2438,7 @@
       activeTimers.push(timer);
     }
 
-    // ==================== 7. 복주머니·두더지 잡기 ====================
+    // ==================== 9. 복주머니·두더지 잡기 ====================
     function initMoleHitGame() {
       const box = document.getElementById("arenaContainer");
       let score = 0, timeLeft = 20, activeIdx = -1, activeType = "GOLD", popTimer = null, secTimer = null;
@@ -2007,7 +2507,7 @@
       activeTimers.push(popTimer, secTimer);
     }
 
-    // ==================== 8. 하이로우 카드 예측 ====================
+    // ==================== 10. 하이로우 카드 예측 ====================
     function initHighLowGame() {
       const box = document.getElementById("arenaContainer");
       let streak = 0, curCard = Math.floor(2 + Math.random() * 11), over = false;
