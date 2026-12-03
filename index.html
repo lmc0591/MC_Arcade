@@ -79,11 +79,23 @@
       white-space: nowrap;
     }
 
-    /* 로비 게임 목록 그리드 (8종) */
+    /* 카테고리 구분 라벨 */
+    .cat-header {
+      font-size: 14px;
+      font-weight: 900;
+      color: #fbbf24;
+      margin: 14px 0 8px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 로비 게임 목록 그리드 */
     .lobby-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 11px;
+      margin-bottom: 18px;
     }
     .game-tile {
       background: #1e293b;
@@ -98,9 +110,22 @@
       gap: 8px;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
+    .game-tile.action-tile {
+      border-color: #3b82f6;
+      background: linear-gradient(160deg, #1e293b 0%, #172554 100%);
+    }
     .game-tile:active { transform: scale(0.97); }
     .game-tile:hover { border-color: #60a5fa; }
+    .tile-top { display: flex; justify-content: space-between; align-items: center; }
     .tile-icon { font-size: 28px; }
+    .tile-new-tag {
+      font-size: 10px;
+      font-weight: 900;
+      background: #fbbf24;
+      color: #0f172a;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
     .tile-name { font-size: 15px; font-weight: 900; color: #f8fafc; margin-top: 2px; }
     .tile-desc { font-size: 11.5px; color: #94a3b8; line-height: 1.35; }
     .tile-best {
@@ -208,12 +233,56 @@
       font-weight: 900;
     }
     .choice-btn:active { background: #2563eb; }
-    canvas#mergeCanvas {
+
+    canvas.game-canvas {
       background: #0f172a;
       border: 2px solid #475569;
       border-radius: 12px;
-      max-width: 100%;
+      width: 100%;
+      max-width: 440px;
+      display: block;
+      margin: 0 auto;
       touch-action: none;
+    }
+    canvas#mergeCanvas { max-width: 320px; }
+
+    /* 횡스크롤 아케이드 컨트롤 패드 */
+    .pad-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      max-width: 440px;
+      margin: 12px auto 0;
+    }
+    .pad-left { display: flex; gap: 8px; }
+    .pad-btn {
+      background: #334155;
+      border: 2px solid #475569;
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 900;
+      border-radius: 14px;
+      padding: 14px 22px;
+      touch-action: none;
+    }
+    .pad-btn:active, .pad-btn.pressed {
+      background: #2563eb;
+      border-color: #93c5fd;
+    }
+    .pad-jump {
+      flex: 1;
+      background: #059669;
+      border: 2px solid #34d399;
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      border-radius: 14px;
+      padding: 15px 18px;
+      touch-action: none;
+    }
+    .pad-jump:active, .pad-jump.pressed {
+      background: #047857;
     }
 
     /* 결과 및 카톡 공유 박스 */
@@ -336,12 +405,13 @@
       <button type="button" id="btnSaveNick" class="btn-save-nick">저장</button>
     </div>
 
-    <!-- 로비 화면 (8가지 게임 선택) -->
+    <!-- 로비 화면 (총 11가지 게임 선택) -->
     <section id="lobbyView">
-      <div style="font-size:13px; color:#94a3b8; margin-bottom:10px; font-weight:700;">
-        🎯 도전할 게임을 선택하세요! (최고 기록 달성 후 카톡 자랑하기 버튼으로 공유)
-      </div>
-      <div id="lobbyGrid" class="lobby-grid"></div>
+      <div class="cat-header">🍄 신규 횡스크롤 액션 게임 (3종)</div>
+      <div id="actionLobbyGrid" class="lobby-grid"></div>
+
+      <div class="cat-header">🎯 스피드 · 두뇌 · 순발력 미니게임 (8종)</div>
+      <div id="miniLobbyGrid" class="lobby-grid"></div>
     </section>
 
     <!-- 게임 플레이 & 랭킹 화면 -->
@@ -375,14 +445,20 @@
 
   <script>
     const GAMES = [
-      { id: "ten_sec", icon: "⏱️", name: "딱 10.00초 맞추기", desc: "3초 뒤 가려지는 시계! 머릿속 박자로 정확히 10초 정지", unit: "초 오차", sortDir: "ASC" },
-      { id: "reflex", icon: "⚡", name: "초록불을 잡아라!", desc: "빨간불이 초록불로 바뀌는 찰나의 순간 광속 터치", unit: "ms", sortDir: "ASC" },
-      { id: "one_to_25", icon: "🧠", name: "1 to 25 스피드 터치", desc: "뒤섞인 1~25 숫자를 순서대로 가장 빠르게 터치", unit: "초", sortDir: "ASC" },
-      { id: "food_merge", icon: "🍣", name: "여행 먹방 합치기", desc: "주먹밥→라멘→초밥! 같은 음식을 합쳐 최고 점수 도전", unit: "점", sortDir: "DESC" },
-      { id: "color_diff", icon: "🎨", name: "다른 색깔 찾기", desc: "30초 동안 미세하게 다른 색깔 타일 한 개 찾아내기", unit: "단계", sortDir: "DESC" },
-      { id: "math_rush", icon: "🧮", name: "20초 암산 챌린지", desc: "제한시간 20초! 사칙연산 문제를 연속으로 빠르게 풀기", unit: "문제", sortDir: "DESC" },
-      { id: "mole_hit", icon: "🔨", name: "복주머니·두더지 잡기", desc: "20초 동안 튀어나오는 복주머니는 잡고 폭탄은 피하기!", unit: "점", sortDir: "DESC" },
-      { id: "high_low", icon: "🃏", name: "하이로우 카드 예측", desc: "다음 카드가 높을지(HIGH) 낮을지(LOW) 연속 맞히기", unit: "연승", sortDir: "DESC" }
+      // 신규 횡스크롤 액션 3종
+      { id: "mario_run", category: "ACTION", isNew: true, icon: "🍄", name: "슈퍼 여행 러너", desc: "마리오풍 점프 액션! 물음표 블록 박치기 & 몬스터 밟기", unit: "점", sortDir: "DESC" },
+      { id: "travel_dash", category: "ACTION", isNew: true, icon: "✈️", name: "후쿠오카·다낭 무한러닝", desc: "원터치 2단 점프! 캐리어 피하고 라멘·쌀국수 먹기", unit: "점", sortDir: "DESC" },
+      { id: "jetpack_fly", category: "ACTION", isNew: true, icon: "🚀", name: "제트팩 비행 어드벤처", desc: "누르면 상승, 떼면 하강! 먹구름 피해 별·보석 수집", unit: "점", sortDir: "DESC" },
+
+      // 기존 미니게임 8종
+      { id: "ten_sec", category: "MINI", icon: "⏱️", name: "딱 10.00초 맞추기", desc: "3초 뒤 가려지는 시계! 머릿속 박자로 정확히 10초 정지", unit: "초 오차", sortDir: "ASC" },
+      { id: "reflex", category: "MINI", icon: "⚡", name: "초록불을 잡아라!", desc: "빨간불이 초록불로 바뀌는 찰나의 순간 광속 터치", unit: "ms", sortDir: "ASC" },
+      { id: "one_to_25", category: "MINI", icon: "🧠", name: "1 to 25 스피드 터치", desc: "뒤섞인 1~25 숫자를 순서대로 가장 빠르게 터치", unit: "초", sortDir: "ASC" },
+      { id: "food_merge", category: "MINI", icon: "🍣", name: "여행 먹방 합치기", desc: "주먹밥→라멘→초밥! 같은 음식을 합쳐 최고 점수 도전", unit: "점", sortDir: "DESC" },
+      { id: "color_diff", category: "MINI", icon: "🎨", name: "다른 색깔 찾기", desc: "30초 동안 미세하게 다른 색깔 타일 한 개 찾아내기", unit: "단계", sortDir: "DESC" },
+      { id: "math_rush", category: "MINI", icon: "🧮", name: "20초 암산 챌린지", desc: "제한시간 20초! 사칙연산 문제를 연속으로 빠르게 풀기", unit: "문제", sortDir: "DESC" },
+      { id: "mole_hit", category: "MINI", icon: "🔨", name: "복주머니·두더지 잡기", desc: "20초 동안 튀어나오는 복주머니는 잡고 폭탄은 피하기!", unit: "점", sortDir: "DESC" },
+      { id: "high_low", category: "MINI", icon: "🃏", name: "하이로우 카드 예측", desc: "다음 카드가 높을지(HIGH) 낮을지(LOW) 연속 맞히기", unit: "연승", sortDir: "DESC" }
     ];
 
     let playerNick = localStorage.getItem("arcade_nick") || ("유저" + Math.floor(100 + Math.random() * 899));
@@ -391,11 +467,17 @@
     let activeGameId = null;
     let activeTimers = [];
     let activeAnimFrame = null;
+    let activeKeyHandlers = [];
 
     function clearAllTimers() {
       activeTimers.forEach(t => { clearInterval(t); clearTimeout(t); });
       activeTimers = [];
       if (activeAnimFrame) { cancelAnimationFrame(activeAnimFrame); activeAnimFrame = null; }
+      activeKeyHandlers.forEach(h => {
+        window.removeEventListener("keydown", h.down);
+        window.removeEventListener("keyup", h.up);
+      });
+      activeKeyHandlers = [];
     }
 
     function showToast(msg) {
@@ -536,6 +618,22 @@
       copyShareText(lines.join("\n"));
     });
 
+    function makeTileHTML(g) {
+      const best = getLocalBest(g.id);
+      const cls = g.category === "ACTION" ? "game-tile action-tile" : "game-tile";
+      return `<button type="button" class="${cls}" onclick="openGame('${g.id}')">
+        <div>
+          <div class="tile-top">
+            <span class="tile-icon">${g.icon}</span>
+            ${g.isNew ? '<span class="tile-new-tag">횡스크롤</span>' : ''}
+          </div>
+          <div class="tile-name">${g.name}</div>
+          <div class="tile-desc">${g.desc}</div>
+        </div>
+        <div class="tile-best">내 최고: ${formatScore(g, best)}</div>
+      </button>`;
+    }
+
     // 로비 렌더링
     function renderLobby() {
       clearAllTimers();
@@ -543,18 +641,8 @@
       document.getElementById("lobbyView").style.display = "block";
       document.getElementById("gameView").style.display = "none";
 
-      const grid = document.getElementById("lobbyGrid");
-      grid.innerHTML = GAMES.map(g => {
-        const best = getLocalBest(g.id);
-        return `<button type="button" class="game-tile" onclick="openGame('${g.id}')">
-          <div>
-            <div class="tile-icon">${g.icon}</div>
-            <div class="tile-name">${g.name}</div>
-            <div class="tile-desc">${g.desc}</div>
-          </div>
-          <div class="tile-best">내 최고: ${formatScore(g, best)}</div>
-        </button>`;
-      }).join("");
+      document.getElementById("actionLobbyGrid").innerHTML = GAMES.filter(g => g.category === "ACTION").map(makeTileHTML).join("");
+      document.getElementById("miniLobbyGrid").innerHTML = GAMES.filter(g => g.category === "MINI").map(makeTileHTML).join("");
     }
 
     document.getElementById("btnBackLobby").addEventListener("click", renderLobby);
@@ -569,7 +657,10 @@
       document.getElementById("currentGameBadge").textContent = game.icon + " " + game.name;
       loadRanking(gameId);
 
-      if (gameId === "ten_sec") initTenSecGame();
+      if (gameId === "mario_run") initMarioRunGame();
+      else if (gameId === "travel_dash") initTravelDashGame();
+      else if (gameId === "jetpack_fly") initJetpackFlyGame();
+      else if (gameId === "ten_sec") initTenSecGame();
       else if (gameId === "reflex") initReflexGame();
       else if (gameId === "one_to_25") initOneTo25Game();
       else if (gameId === "food_merge") initFoodMergeGame();
@@ -588,6 +679,614 @@
           <button type="button" class="btn-retry" onclick="${retryFnName}()">다시 도전</button>
         </div>
       </div>`;
+    }
+
+    // ==================== 9. 슈퍼 여행 러너 (마리오 스타일 플랫폼 액션) ====================
+    function initMarioRunGame() {
+      const box = document.getElementById("arenaContainer");
+      box.innerHTML = `
+        <div class="arena-title">🍄 슈퍼 여행 러너 (마리오 스타일)</div>
+        <div class="arena-rule">[?] 블록을 머리로 쳐서 코인·무적별(⭐)을 얻고, 몬스터(👾)는 위에서 밟아 처치하세요!</div>
+        <div style="display:flex; justify-content:space-around; margin-bottom:8px; font-weight:900; font-size:14px;">
+          <span>점수: <strong id="mrActScore" style="color:#fbbf24;">0점</strong></span>
+          <span>거리: <strong id="mrActDist" style="color:#38bdf8;">0m</strong></span>
+          <span id="mrStarBadge" style="color:#f472b6; display:none;">⭐ 무적 발동!</span>
+        </div>
+        <canvas id="marioCanvas" class="game-canvas" width="440" height="250"></canvas>
+        <div class="pad-bar">
+          <div class="pad-left">
+            <button type="button" id="mBtnLeft" class="pad-btn">◀</button>
+            <button type="button" id="mBtnRight" class="pad-btn">▶</button>
+          </div>
+          <button type="button" id="mBtnJump" class="pad-jump">⬆️ 점프 (2단 가능)</button>
+        </div>
+        <div id="marioResult"></div>
+      `;
+
+      const canvas = document.getElementById("marioCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const keys = { left: false, right: false };
+      const player = { x: 70, y: 170, w: 28, h: 32, vx: 0, vy: 0, jumps: 0, starTimer: 0 };
+      let camX = 0;
+      let score = 0;
+      let bonusScore = 0;
+      let gameOver = false;
+
+      let groundSegments = [{ x: -100, w: 600 }];
+      let blocks = [];
+      let coins = [];
+      let enemies = [];
+      let popups = [];
+      let generatedX = 450;
+
+      function generateChunk() {
+        while (generatedX < camX + 900) {
+          const gap = Math.random() < 0.35 ? (55 + Math.random() * 45) : 0;
+          const startX = generatedX + gap;
+          const segW = 220 + Math.random() * 240;
+          groundSegments.push({ x: startX, w: segW });
+
+          const blockCount = 2 + Math.floor(Math.random() * 3);
+          const baseBlockX = startX + 40;
+          const blockY = 115 + (Math.random() < 0.4 ? -25 : 0);
+          for (let b = 0; b < blockCount; b++) {
+            const isQ = Math.random() < 0.55;
+            blocks.push({
+              x: baseBlockX + b * 34,
+              y: blockY,
+              w: 30,
+              h: 30,
+              type: isQ ? "Q" : "BRICK",
+              used: false,
+              bumpY: 0
+            });
+            if (Math.random() < 0.6) {
+              coins.push({ x: baseBlockX + b * 34 + 15, y: blockY - 26, r: 10, collected: false });
+            }
+          }
+
+          if (segW > 240) {
+            enemies.push({
+              x: startX + segW * 0.6,
+              y: 184,
+              w: 28,
+              h: 26,
+              vx: -1.3 - Math.min(1.5, camX / 4000),
+              minX: startX + 10,
+              maxX: startX + segW - 38,
+              alive: true
+            });
+          }
+
+          generatedX = startX + segW;
+        }
+      }
+
+      function doJump() {
+        if (gameOver) return;
+        if (player.jumps < 2) {
+          player.vy = player.jumps === 0 ? -10.5 : -9.2;
+          player.jumps++;
+        }
+      }
+
+      function bindHold(btnEl, keyName) {
+        const down = e => { e.preventDefault(); keys[keyName] = true; btnEl.classList.add("pressed"); };
+        const up = e => { e.preventDefault(); keys[keyName] = false; btnEl.classList.remove("pressed"); };
+        btnEl.addEventListener("pointerdown", down);
+        btnEl.addEventListener("pointerup", up);
+        btnEl.addEventListener("pointerleave", up);
+        btnEl.addEventListener("pointercancel", up);
+      }
+      bindHold(document.getElementById("mBtnLeft"), "left");
+      bindHold(document.getElementById("mBtnRight"), "right");
+
+      const jumpBtn = document.getElementById("mBtnJump");
+      jumpBtn.addEventListener("pointerdown", e => { e.preventDefault(); jumpBtn.classList.add("pressed"); doJump(); });
+      jumpBtn.addEventListener("pointerup", () => jumpBtn.classList.remove("pressed"));
+
+      const kDown = e => {
+        if (e.code === "ArrowLeft") keys.left = true;
+        if (e.code === "ArrowRight") keys.right = true;
+        if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); doJump(); }
+      };
+      const kUp = e => {
+        if (e.code === "ArrowLeft") keys.left = false;
+        if (e.code === "ArrowRight") keys.right = false;
+      };
+      window.addEventListener("keydown", kDown);
+      window.addEventListener("keyup", kUp);
+      activeKeyHandlers.push({ down: kDown, up: kUp });
+
+      function addPopup(x, y, text) {
+        popups.push({ x, y, text, life: 35 });
+      }
+
+      function update() {
+        if (gameOver) return;
+        generateChunk();
+
+        if (player.starTimer > 0) {
+          player.starTimer--;
+          document.getElementById("mrStarBadge").style.display = "inline";
+        } else {
+          document.getElementById("mrStarBadge").style.display = "none";
+        }
+
+        const speed = 4.3;
+        if (keys.left) player.vx = -speed;
+        else if (keys.right) player.vx = speed;
+        else player.vx *= 0.75;
+
+        player.x += player.vx;
+        if (player.x < camX + 10) player.x = camX + 10;
+
+        const prevY = player.y;
+        player.vy += 0.52;
+        player.y += player.vy;
+
+        const groundY = 210;
+        for (const seg of groundSegments) {
+          if (player.x + player.w - 4 > seg.x && player.x + 4 < seg.x + seg.w) {
+            if (prevY + player.h <= groundY + 6 && player.y + player.h >= groundY && player.vy >= 0) {
+              player.y = groundY - player.h;
+              player.vy = 0;
+              player.jumps = 0;
+            }
+          }
+        }
+
+        for (const b of blocks) {
+          if (b.bumpY < 0) b.bumpY += 1.5;
+          if (player.x + player.w - 4 > b.x && player.x + 4 < b.x + b.w) {
+            if (prevY + player.h <= b.y + 6 && player.y + player.h >= b.y && player.vy >= 0) {
+              player.y = b.y - player.h;
+              player.vy = 0;
+              player.jumps = 0;
+            } else if (prevY >= b.y + b.h - 6 && player.y <= b.y + b.h && player.vy < 0) {
+              player.y = b.y + b.h;
+              player.vy = 2;
+              b.bumpY = -8;
+              if (b.type === "Q" && !b.used) {
+                b.used = true;
+                if (Math.random() < 0.25) {
+                  player.starTimer = 300;
+                  bonusScore += 150;
+                  addPopup(b.x, b.y - 12, "⭐무적별 +150");
+                } else {
+                  bonusScore += 50;
+                  addPopup(b.x, b.y - 12, "🪙+50");
+                }
+              }
+            }
+          }
+        }
+
+        for (const c of coins) {
+          if (!c.collected) {
+            const dist = Math.hypot((player.x + player.w / 2) - c.x, (player.y + player.h / 2) - c.y);
+            if (dist < 24) {
+              c.collected = true;
+              bonusScore += 30;
+              addPopup(c.x, c.y, "+30");
+            }
+          }
+        }
+
+        for (const en of enemies) {
+          if (!en.alive) continue;
+          en.x += en.vx;
+          if (en.x <= en.minX || en.x >= en.maxX) en.vx *= -1;
+
+          const hitX = player.x + player.w - 4 > en.x && player.x + 4 < en.x + en.w;
+          const hitY = player.y + player.h > en.y && player.y < en.y + en.h;
+          if (hitX && hitY) {
+            if (player.starTimer > 0) {
+              en.alive = false;
+              bonusScore += 100;
+              addPopup(en.x, en.y - 10, "⭐격파 +100");
+            } else if (prevY + player.h <= en.y + 12 && player.vy > 0) {
+              en.alive = false;
+              player.vy = -8.5;
+              player.jumps = 1;
+              bonusScore += 100;
+              addPopup(en.x, en.y - 10, "👾밟기 +100");
+            } else {
+              gameOver = true;
+            }
+          }
+        }
+
+        if (player.y > canvas.height + 20) {
+          gameOver = true;
+        }
+
+        if (player.x - camX > 160) {
+          camX = player.x - 160;
+        }
+
+        const distM = Math.max(0, Math.floor(camX / 20));
+        score = distM * 10 + bonusScore;
+        document.getElementById("mrActScore").textContent = score + "점";
+        document.getElementById("mrActDist").textContent = distM + "m";
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#1e3a8a";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        for (let cl = 0; cl < 4; cl++) {
+          const cx = ((cl * 160 - camX * 0.3) % 520 + 520) % 520 - 40;
+          ctx.beginPath();
+          ctx.arc(cx, 50 + (cl % 2) * 20, 22, 0, Math.PI * 2);
+          ctx.arc(cx + 20, 50 + (cl % 2) * 20, 26, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.save();
+        ctx.translate(-camX, 0);
+
+        for (const seg of groundSegments) {
+          if (seg.x + seg.w < camX - 50 || seg.x > camX + 500) continue;
+          ctx.fillStyle = "#15803d";
+          ctx.fillRect(seg.x, 210, seg.w, 10);
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(seg.x, 220, seg.w, 30);
+        }
+
+        for (const b of blocks) {
+          if (b.x + b.w < camX - 50 || b.x > camX + 500) continue;
+          const by = b.y + b.bumpY;
+          ctx.fillStyle = b.type === "Q" ? (b.used ? "#64748b" : "#f59e0b") : "#b45309";
+          ctx.fillRect(b.x, by, b.w, b.h);
+          ctx.strokeStyle = "#fef08a";
+          ctx.strokeRect(b.x, by, b.w, b.h);
+          if (b.type === "Q" && !b.used) {
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "900 18px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("?", b.x + 15, by + 22);
+          }
+        }
+
+        ctx.font = "18px sans-serif";
+        ctx.textAlign = "center";
+        for (const c of coins) {
+          if (!c.collected && c.x > camX - 30 && c.x < camX + 480) {
+            ctx.fillText("🪙", c.x, c.y + 6);
+          }
+        }
+
+        ctx.font = "24px sans-serif";
+        for (const en of enemies) {
+          if (en.alive && en.x > camX - 40 && en.x < camX + 480) {
+            ctx.fillText("👾", en.x + 14, en.y + 22);
+          }
+        }
+
+        ctx.font = "28px sans-serif";
+        if (player.starTimer > 0 && Math.floor(player.starTimer / 4) % 2 === 0) {
+          ctx.fillText("🌟", player.x + 14, player.y + 27);
+        } else {
+          ctx.fillText("🏃", player.x + 14, player.y + 27);
+        }
+
+        ctx.fillStyle = "#fde047";
+        ctx.font = "900 13px sans-serif";
+        for (let p = popups.length - 1; p >= 0; p--) {
+          const pop = popups[p];
+          ctx.fillText(pop.text, pop.x + 14, pop.y);
+          pop.y -= 0.8;
+          pop.life--;
+          if (pop.life <= 0) popups.splice(p, 1);
+        }
+
+        ctx.restore();
+
+        if (gameOver) {
+          submitScore("mario_run", score);
+          const grade = score >= 1500 ? "👑 전설의 슈퍼 마리오!" : (score >= 700 ? "🍄 버섯왕국 에이스!" : "🏃 첫 모험 완주!");
+          const shareMsg = `🍄 [슈퍼 여행 러너] ${playerNick} 점수: ${score}점 (${distM}m 돌파 / ${grade}) — 이 기록 깰 사람?`;
+          document.getElementById("marioResult").innerHTML = renderResultBox("mario_run", grade, `최종 점수: ${score}점 (${distM}m)`, shareMsg, "initMarioRunGame");
+          return;
+        }
+        activeAnimFrame = requestAnimationFrame(update);
+      }
+      activeAnimFrame = requestAnimationFrame(update);
+    }
+
+    // ==================== 10. 후쿠오카·다낭 무한 러닝 (원터치 2단 점프) ====================
+    function initTravelDashGame() {
+      const box = document.getElementById("arenaContainer");
+      box.innerHTML = `
+        <div class="arena-title">✈️ 후쿠오카·다낭 무한 러닝</div>
+        <div class="arena-rule">터치 또는 [점프] 버튼으로 캐리어(🧳)·선인장(🌵)을 피하고 여행 먹방(🍜·🍲·🛂)을 모으세요!</div>
+        <div style="display:flex; justify-content:space-around; margin-bottom:8px; font-weight:900; font-size:14px;">
+          <span>점수: <strong id="tdScore" style="color:#fbbf24;">0점</strong></span>
+          <span>속도: <strong id="tdSpeed" style="color:#34d399;">1.0x</strong></span>
+        </div>
+        <canvas id="dashCanvas" class="game-canvas" width="440" height="220"></canvas>
+        <div class="pad-bar">
+          <button type="button" id="tdJumpBtn" class="pad-jump">⬆️ 점프! (공중 2단 점프 가능)</button>
+        </div>
+        <div id="tdResult"></div>
+      `;
+
+      const canvas = document.getElementById("dashCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const runner = { x: 65, y: 155, w: 30, h: 34, vy: 0, jumps: 0 };
+      const groundY = 188;
+      let gameSpeed = 4.6;
+      let dist = 0;
+      let itemPts = 0;
+      let obstacles = [];
+      let items = [];
+      let spawnTimer = 0;
+      let gameOver = false;
+
+      function jump() {
+        if (gameOver) return;
+        if (runner.jumps < 2) {
+          runner.vy = runner.jumps === 0 ? -10.8 : -9.4;
+          runner.jumps++;
+        }
+      }
+
+      canvas.addEventListener("pointerdown", e => { e.preventDefault(); jump(); });
+      document.getElementById("tdJumpBtn").addEventListener("pointerdown", e => { e.preventDefault(); jump(); });
+      const kDown = e => {
+        if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); jump(); }
+      };
+      window.addEventListener("keydown", kDown);
+      activeKeyHandlers.push({ down: kDown, up: () => {} });
+
+      function step() {
+        if (gameOver) return;
+
+        dist += gameSpeed * 0.2;
+        gameSpeed = Math.min(9.5, 4.6 + dist / 450);
+        const totalScore = Math.floor(dist) * 2 + itemPts;
+
+        document.getElementById("tdScore").textContent = totalScore + "점";
+        document.getElementById("tdSpeed").textContent = (gameSpeed / 4.6).toFixed(1) + "x";
+
+        runner.vy += 0.55;
+        runner.y += runner.vy;
+        if (runner.y + runner.h >= groundY) {
+          runner.y = groundY - runner.h;
+          runner.vy = 0;
+          runner.jumps = 0;
+        }
+
+        spawnTimer--;
+        if (spawnTimer <= 0) {
+          spawnTimer = Math.max(48, Math.floor(95 - gameSpeed * 4 + Math.random() * 35));
+          const isDouble = Math.random() < 0.3 && gameSpeed > 5.5;
+          obstacles.push({
+            x: canvas.width + 20,
+            y: groundY - 28,
+            w: isDouble ? 44 : 24,
+            h: 28,
+            emoji: Math.random() < 0.5 ? "🧳" : "🌵",
+            isDouble
+          });
+
+          if (Math.random() < 0.75) {
+            const r = Math.random();
+            const itemObj = r < 0.18
+              ? { emoji: "🛂", pts: 150 }
+              : (r < 0.6 ? { emoji: "🍜", pts: 50 } : { emoji: "🍲", pts: 50 });
+            items.push({
+              x: canvas.width + 30,
+              y: 85 + Math.random() * 45,
+              emoji: itemObj.emoji,
+              pts: itemObj.pts,
+              taken: false
+            });
+          }
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const ob = obstacles[i];
+          ob.x -= gameSpeed;
+          if (ob.x + ob.w < -20) { obstacles.splice(i, 1); continue; }
+
+          if (runner.x + runner.w - 8 > ob.x + 4 && runner.x + 8 < ob.x + ob.w - 4 &&
+              runner.y + runner.h - 4 > ob.y + 4) {
+            gameOver = true;
+          }
+        }
+
+        for (let j = items.length - 1; j >= 0; j--) {
+          const it = items[j];
+          it.x -= gameSpeed;
+          if (it.x < -30) { items.splice(j, 1); continue; }
+          if (!it.taken && Math.hypot((runner.x + 15) - it.x, (runner.y + 17) - it.y) < 28) {
+            it.taken = true;
+            itemPts += it.pts;
+            showToast(it.emoji + " +" + it.pts + "점!");
+          }
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#0c4a6e";
+        ctx.fillRect(0, 0, canvas.width, groundY);
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(0, groundY, canvas.width, canvas.height - groundY);
+
+        ctx.font = "28px sans-serif";
+        ctx.globalAlpha = 0.25;
+        const bgX = canvas.width - ((dist * 3) % (canvas.width + 80));
+        ctx.fillText("🗼", bgX, groundY - 4);
+        ctx.fillText("🌴", (bgX + 220) % (canvas.width + 80), groundY - 4);
+        ctx.globalAlpha = 1.0;
+
+        ctx.font = "24px sans-serif";
+        ctx.textAlign = "center";
+        for (const it of items) {
+          if (!it.taken) ctx.fillText(it.emoji, it.x, it.y);
+        }
+
+        ctx.font = "26px sans-serif";
+        for (const ob of obstacles) {
+          ctx.fillText(ob.emoji, ob.x + 12, ob.y + 24);
+          if (ob.isDouble) ctx.fillText(ob.emoji, ob.x + 32, ob.y + 24);
+        }
+
+        ctx.font = "30px sans-serif";
+        ctx.fillText("🏃‍♂️", runner.x + 15, runner.y + 28);
+
+        if (gameOver) {
+          submitScore("travel_dash", totalScore);
+          const grade = totalScore >= 1400 ? "✈️ 세계일주 마스터!" : (totalScore >= 700 ? "🛂 프로 여행러!" : "🧳 공항 출발 성공!");
+          const shareMsg = `✈️ [후쿠오카·다낭 무한러닝] ${playerNick} 점수: ${totalScore}점 (${grade}) — 내 기록 넘길 사람?`;
+          document.getElementById("tdResult").innerHTML = renderResultBox("travel_dash", grade, `최종 점수: ${totalScore}점`, shareMsg, "initTravelDashGame");
+          return;
+        }
+        activeAnimFrame = requestAnimationFrame(step);
+      }
+      activeAnimFrame = requestAnimationFrame(step);
+    }
+
+    // ==================== 11. 제트팩 비행 어드벤처 (누르면 상승/떼면 하강) ====================
+    function initJetpackFlyGame() {
+      const box = document.getElementById("arenaContainer");
+      box.innerHTML = `
+        <div class="arena-title">🚀 제트팩 비행 어드벤처</div>
+        <div class="arena-rule">화면을 누르고 있으면 상승, 손을 떼면 하강! 먹구름(⛈️)을 피해 별(⭐)·보석(💎)을 모으세요.</div>
+        <div style="font-size:16px; font-weight:900; color:#fbbf24; margin-bottom:8px;">
+          비행 점수: <span id="jpScore">0</span>점
+        </div>
+        <canvas id="jetCanvas" class="game-canvas" width="440" height="240"></canvas>
+        <div class="pad-bar">
+          <button type="button" id="jpThrustBtn" class="pad-jump" style="background:#2563eb; border-color:#93c5fd;">🔥 누르고 있으면 상승 (HOLD)</button>
+        </div>
+        <div id="jpResult"></div>
+      `;
+
+      const canvas = document.getElementById("jetCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const ship = { x: 70, y: 110, r: 15, vy: 0 };
+      let thrusting = false;
+      let dist = 0;
+      let gemPts = 0;
+      let clouds = [];
+      let gems = [];
+      let tick = 0;
+      let gameOver = false;
+
+      function setThrust(val) { thrusting = val; }
+      const btn = document.getElementById("jpThrustBtn");
+      [canvas, btn].forEach(el => {
+        el.addEventListener("pointerdown", e => { e.preventDefault(); setThrust(true); });
+        el.addEventListener("pointerup", e => { e.preventDefault(); setThrust(false); });
+        el.addEventListener("pointerleave", () => setThrust(false));
+        el.addEventListener("pointercancel", () => setThrust(false));
+      });
+
+      const kDown = e => { if (e.code === "Space" || e.code === "ArrowUp") { e.preventDefault(); setThrust(true); } };
+      const kUp = e => { if (e.code === "Space" || e.code === "ArrowUp") { setThrust(false); } };
+      window.addEventListener("keydown", kDown);
+      window.addEventListener("keyup", kUp);
+      activeKeyHandlers.push({ down: kDown, up: kUp });
+
+      function loop() {
+        if (gameOver) return;
+        tick++;
+        const speed = Math.min(7.5, 3.8 + tick / 900);
+        dist += speed * 0.25;
+        const score = Math.floor(dist) * 2 + gemPts;
+        document.getElementById("jpScore").textContent = score;
+
+        if (thrusting) ship.vy -= 0.55;
+        else ship.vy += 0.42;
+        ship.vy = Math.max(-6.5, Math.min(6.5, ship.vy));
+        ship.y += ship.vy;
+
+        if (ship.y < 18) { ship.y = 18; ship.vy = 0; }
+        if (ship.y > canvas.height - 18) { ship.y = canvas.height - 18; ship.vy = 0; }
+
+        if (tick % Math.max(36, Math.floor(65 - speed * 3)) === 0) {
+          clouds.push({
+            x: canvas.width + 25,
+            y: 25 + Math.random() * (canvas.height - 50),
+            r: 18
+          });
+        }
+        if (tick % 45 === 0) {
+          const isDia = Math.random() < 0.22;
+          gems.push({
+            x: canvas.width + 20,
+            y: 25 + Math.random() * (canvas.height - 50),
+            emoji: isDia ? "💎" : "⭐",
+            pts: isDia ? 120 : 40,
+            taken: false
+          });
+        }
+
+        for (let i = clouds.length - 1; i >= 0; i--) {
+          const c = clouds[i];
+          c.x -= speed;
+          if (c.x < -30) { clouds.splice(i, 1); continue; }
+          if (Math.hypot(ship.x - c.x, ship.y - c.y) < ship.r + c.r - 5) {
+            gameOver = true;
+          }
+        }
+
+        for (let j = gems.length - 1; j >= 0; j--) {
+          const g = gems[j];
+          g.x -= speed;
+          if (g.x < -30) { gems.splice(j, 1); continue; }
+          if (!g.taken && Math.hypot(ship.x - g.x, ship.y - g.y) < 28) {
+            g.taken = true;
+            gemPts += g.pts;
+          }
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "rgba(255,255,255,0.4)";
+        for (let s = 0; s < 14; s++) {
+          const sx = ((s * 73 - tick * 1.5) % canvas.width + canvas.width) % canvas.width;
+          const sy = (s * 37) % canvas.height;
+          ctx.fillRect(sx, sy, 2, 2);
+        }
+
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        ctx.font = "22px sans-serif";
+        for (const g of gems) {
+          if (!g.taken) ctx.fillText(g.emoji, g.x, g.y);
+        }
+
+        ctx.font = "32px sans-serif";
+        for (const c of clouds) {
+          ctx.fillText("⛈️", c.x, c.y);
+        }
+
+        if (thrusting) {
+          ctx.font = "18px sans-serif";
+          ctx.fillText("🔥", ship.x - 18, ship.y + 8);
+        }
+        ctx.font = "30px sans-serif";
+        ctx.fillText("🚀", ship.x, ship.y);
+
+        if (gameOver) {
+          submitScore("jetpack_fly", score);
+          const grade = score >= 1200 ? "🛸 은하계 파일럿!" : (score >= 600 ? "🚀 베테랑 조종사!" : "⭐ 첫 비행 완료!");
+          const shareMsg = `🚀 [제트팩 비행 어드벤처] ${playerNick} 점수: ${score}점 (${grade}) — 이 기록 깰 사람?`;
+          document.getElementById("jpResult").innerHTML = renderResultBox("jetpack_fly", grade, `비행 점수: ${score}점`, shareMsg, "initJetpackFlyGame");
+          return;
+        }
+        activeAnimFrame = requestAnimationFrame(loop);
+      }
+      activeAnimFrame = requestAnimationFrame(loop);
     }
 
     // ==================== 1. 딱 10.00초 맞추기 ====================
@@ -771,7 +1470,7 @@
         <div class="arena-title">🍣 여행 먹방 합치기 퍼즐</div>
         <div class="arena-rule">화면 좌우를 터치해 떨어뜨리고 같은 음식을 합치세요! (🍙→🥟→🍜→🍤→🍱→🍣→👑)</div>
         <div style="font-size:18px; font-weight:900; color:#fbbf24; margin-bottom:8px;">점수: <span id="mergeScore">0</span>점</div>
-        <canvas id="mergeCanvas" width="320" height="380"></canvas>
+        <canvas id="mergeCanvas" class="game-canvas" width="320" height="380"></canvas>
         <div id="mergeResult"></div>
       `;
 
