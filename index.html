@@ -382,14 +382,16 @@
       max-width: 460px;
       margin: 0 auto;
     }
-    .rpg-bars-row {
+    .rpg-stat-bars {
       display: grid;
       grid-template-columns: 1fr 1fr;
       gap: 10px;
-      margin-top: 8px;
+      margin-top: 10px;
       text-align: left;
-      font-size: 11.5px;
-      font-weight: 800;
+      background: #020617;
+      border: 1px solid #1e293b;
+      padding: 8px 10px;
+      border-radius: 10px;
     }
     .rpg-bar-track {
       height: 9px;
@@ -398,19 +400,21 @@
       overflow: hidden;
       margin-top: 3px;
     }
-    .rpg-hp-fill { height: 100%; background: #ef4444; transition: width 0.2s ease; }
-    .rpg-hero-hp { height: 100%; background: #10b981; transition: width 0.2s ease; }
-    .rpg-hero-mp { height: 100%; background: #3b82f6; transition: width 0.2s ease; }
+    .rpg-hp-fill { height: 100%; background: linear-gradient(90deg, #dc2626, #f87171); transition: width 0.2s ease; }
+    .rpg-hero-hp { height: 100%; background: linear-gradient(90deg, #059669, #34d399); transition: width 0.2s ease; }
+    .rpg-hero-mp { height: 100%; background: linear-gradient(90deg, #2563eb, #60a5fa); transition: width 0.2s ease; }
     .rpg-log {
       background: #020617;
-      border: 1px solid #1e293b;
+      border: 1px solid #334155;
       border-radius: 8px;
       padding: 8px 10px;
       font-size: 12px;
-      color: #cbd5e1;
+      font-weight: 700;
+      color: #e2e8f0;
       min-height: 44px;
-      margin: 8px 0;
+      margin: 10px 0;
       text-align: left;
+      line-height: 1.45;
     }
     .rpg-cmd-grid {
       display: grid;
@@ -419,18 +423,19 @@
     }
     .rpg-cmd-btn {
       background: #334155;
-      border: 1px solid #475569;
+      border: 1.5px solid #475569;
       color: #ffffff;
       padding: 12px 6px;
       border-radius: 10px;
       font-size: 12.5px;
       font-weight: 900;
+      transition: transform 0.08s ease, opacity 0.15s ease;
     }
-    .rpg-cmd-btn:active { transform: scale(0.96); }
-    .rpg-cmd-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .rpg-cmd-btn.atk { background: #b91c1c; border-color: #f87171; }
-    .rpg-cmd-btn.skl { background: #1d4ed8; border-color: #60a5fa; }
-    .rpg-cmd-btn.heal { background: #047857; border-color: #34d399; }
+    .rpg-cmd-btn:active { transform: scale(0.95); }
+    .rpg-cmd-btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .rpg-cmd-btn.atk { background: linear-gradient(180deg, #dc2626 0%, #991b1b 100%); border-color: #f87171; }
+    .rpg-cmd-btn.skl { background: linear-gradient(180deg, #2563eb 0%, #1e40af 100%); border-color: #60a5fa; }
+    .rpg-cmd-btn.heal { background: linear-gradient(180deg, #059669 0%, #065f46 100%); border-color: #34d399; }
     .rpg-job-grid {
       display: grid;
       grid-template-columns: 1fr 1fr 1fr;
@@ -438,42 +443,77 @@
       margin-top: 10px;
     }
     .rpg-job-card {
-      background: #0f172a;
+      background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
       border: 2px solid #475569;
       border-radius: 12px;
-      padding: 12px 6px;
+      padding: 14px 6px;
       color: #ffffff;
       text-align: center;
+      transition: border-color 0.15s ease, transform 0.12s ease;
     }
-    .rpg-job-card:hover { border-color: #fbbf24; }
+    .rpg-job-card:hover { border-color: #fbbf24; transform: translateY(-2px); }
 
     /* 검 강화하기 전용 UI */
-    .sword-stat-box {
+    .forge-info-panel {
       background: #0f172a;
-      border: 1px solid #334155;
+      border: 1.5px solid #334155;
       border-radius: 12px;
       padding: 10px 12px;
       max-width: 460px;
-      margin: 10px auto 0;
-      font-size: 12.5px;
+      margin: 8px auto;
+      text-align: left;
+      font-size: 12px;
     }
-    .sword-prob-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr 1fr;
+    .prob-bar-row {
+      display: flex;
       gap: 6px;
-      margin-bottom: 10px;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      margin-top: 6px;
     }
-    .prob-pill {
+    .prob-chip {
+      flex: 1;
+      min-width: 64px;
       background: #1e293b;
-      padding: 6px 4px;
       border-radius: 8px;
+      padding: 5px 6px;
+      text-align: center;
+      font-size: 11px;
       font-weight: 800;
     }
-    .sword-btn-row {
+    .forge-btn-grid {
       display: grid;
-      grid-template-columns: 1.5fr 1fr;
+      grid-template-columns: 1fr 1fr;
       gap: 8px;
+      max-width: 460px;
+      margin: 8px auto 0;
     }
+    .btn-enhance-main {
+      grid-column: span 2;
+      background: linear-gradient(135deg, #f59e0b 0%, #dc2626 100%);
+      border: 2px solid #fde047;
+      color: #ffffff;
+      padding: 15px 12px;
+      border-radius: 12px;
+      font-size: 16px;
+      font-weight: 900;
+      box-shadow: 0 5px 16px rgba(234, 88, 12, 0.45);
+    }
+    .btn-enhance-main:active { transform: scale(0.97); }
+    .btn-enhance-main:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-sub-forge {
+      background: #1e293b;
+      border: 1.5px solid #475569;
+      color: #f8fafc;
+      padding: 11px 8px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 900;
+    }
+    .btn-sub-forge:active { transform: scale(0.96); }
+    .btn-sub-forge.work { background: #0f766e; border-color: #2dd4bf; }
+    .btn-sub-forge.protect { background: #1d4ed8; border-color: #60a5fa; }
+    .btn-sub-forge.sell { grid-column: span 2; background: #4338ca; border-color: #818cf8; }
 
     .hud-strip {
       display: flex;
@@ -597,6 +637,7 @@
       box-shadow: 0 8px 20px rgba(0,0,0,0.4);
       z-index: 100;
       display: none;
+      white-space: nowrap;
     }
     .toast.show { display: block; }
   </style>
@@ -619,13 +660,13 @@
     <!-- 플레이어 닉네임 설정 -->
     <div class="nick-bar">
       <span style="font-size:12.5px; font-weight:800; color:#cbd5e1; white-space:nowrap;">👤 내 닉네임:</span>
-      <input type="text" id="playerNickInput" maxlength="10" placeholder="예: 이로로" class="nick-input" />
+      <input type="text" id="playerNickInput" maxlength="10" placeholder="닉네임 예 : 이로로" class="nick-input" />
       <button type="button" id="btnSaveNick" class="btn-save-nick">저장</button>
     </div>
 
     <!-- 로비 화면 -->
     <section id="lobbyView">
-      <div class="cat-header">🕹️ 추억의 고전 명작 & RPG · 검강화 (4종)</div>
+      <div class="cat-header">🕹️ 추억의 고전 명작 & 판타지 RPG (4종)</div>
       <div id="classicLobbyGrid" class="lobby-grid"></div>
 
       <div class="cat-header">🚀 아케이드 액션 & 서바이벌 (2종)</div>
@@ -716,23 +757,17 @@
           const c = getCtx(); if (!c) return;
           tone(520, "sine", c.currentTime, 0.06, 0.1);
         },
-        anvil() {
-          const c = getCtx(); if (!c) return;
-          const t = c.currentTime;
-          tone(1180, "triangle", t, 0.09, 0.16, 620);
-          tone(1760, "sine", t, 0.16, 0.1, 880);
-        },
         slash() {
           const c = getCtx(); if (!c) return;
           const t = c.currentTime;
-          tone(720, "sawtooth", t, 0.09, 0.13, 180);
+          tone(680, "sawtooth", t, 0.09, 0.13, 180);
+          tone(340, "triangle", t + 0.03, 0.08, 0.11, 90);
         },
-        magic() {
+        anvil() {
           const c = getCtx(); if (!c) return;
           const t = c.currentTime;
-          [440, 660, 990, 1320].forEach((f, idx) => {
-            tone(f, "sine", t + idx * 0.04, 0.18, 0.12, f * 1.3);
-          });
+          tone(1250, "triangle", t, 0.08, 0.16, 820);
+          tone(2100, "sine", t + 0.01, 0.14, 0.1, 1400);
         },
         laser() {
           const c = getCtx(); if (!c) return;
@@ -822,9 +857,9 @@
     });
 
     const GAMES = [
-      // 추억의 고전 명작 & 액션 RPG · 검강화 4종
-      { id: "dungeon_rpg", category: "CLASSIC", badgeText: "액션 RPG", icon: "⚔️", name: "미니 용사의 던전 RPG", desc: "전사·마법사·궁수 돌진 베기 & 메테오 이펙트! 무기 강화로 보스 토벌", unit: "점", sortDir: "DESC" },
-      { id: "sword_forge", category: "CLASSIC", badgeText: "NEW 대장간", icon: "🗡️", name: "전설의 검 강화하기", desc: "+0강 나무검에서 신화급 성검까지! 파괴 위험을 뚫고 최고 강수 도전", unit: "강", sortDir: "DESC" },
+      // 추억의 고전 명작 & 판타지 RPG 4종
+      { id: "dungeon_rpg", category: "CLASSIC", badgeText: "액션 연출 UP", icon: "⚔️", name: "미니 용사의 던전 RPG", desc: "실시간 타격·마법·방어 액션 연출! 직업별 필살기와 무기 강화로 보스 토벌", unit: "점", sortDir: "DESC" },
+      { id: "sword_enhance", category: "CLASSIC", badgeText: "인기 신작", icon: "🗡️", name: "전설의 검 강화하기", desc: "+0 나뭇가지에서 +20 태초의 신검까지! 쫄깃한 대장간 강화와 일확천금 도전", unit: "강", sortDir: "DESC" },
       { id: "poop_dodge", category: "CLASSIC", badgeText: "추억의 고전", icon: "💩", name: "전설의 똥피하기 PRO", desc: "하늘에서 쏟아지는 똥과 설사를 피해 버티기! 우산 무적·황금휴지 아이템", unit: "점", sortDir: "DESC" },
       { id: "building_smash", category: "CLASSIC", badgeText: "스트레스 타파", icon: "🏢", name: "건물부수기", desc: "30초 안에 초고층 빌딩 철거! 중앙 크리티컬 존 명중 시 메테오 펀치 발동", unit: "층", sortDir: "DESC" },
 
@@ -856,8 +891,12 @@
       }
     ];
 
-    let playerNick = localStorage.getItem("arcade_nick") || ("유저" + Math.floor(100 + Math.random() * 899));
-    document.getElementById("playerNickInput").value = playerNick;
+    // 저장된 닉네임이 있을 때만 input에 채워 넣고, 없으면 placeholder("닉네임 예 : 이로로")가 그대로 노출되도록 설정
+    const savedNick = localStorage.getItem("arcade_nick");
+    let playerNick = savedNick || "이로로";
+    if (savedNick) {
+      document.getElementById("playerNickInput").value = savedNick;
+    }
 
     let activeGameId = null;
     let activeTimers = [];
@@ -919,7 +958,7 @@
       if (game.id === "ten_sec") return score.toFixed(2) + "초 오차";
       if (game.id === "reflex") return Math.round(score) + "ms";
       if (game.id === "one_to_25") return score.toFixed(2) + "초";
-      if (game.id === "sword_forge") return "+" + Math.round(score) + "강";
+      if (game.id === "sword_enhance") return "+" + Math.round(score) + "강";
       return Math.round(score).toLocaleString() + game.unit;
     }
 
@@ -1084,7 +1123,7 @@
       loadRanking(gameId);
 
       if (gameId === "dungeon_rpg") initDungeonRpgGame();
-      else if (gameId === "sword_forge") initSwordForgeGame();
+      else if (gameId === "sword_enhance") initSwordEnhanceGame();
       else if (gameId === "poop_dodge") initPoopDodgeGame();
       else if (gameId === "building_smash") initBuildingSmashGame();
       else if (gameId === "jetpack_fly") initJetpackFlyGame();
@@ -1110,27 +1149,39 @@
       </div>`;
     }
 
-    // ==================== [고전·RPG 1] 미니 용사의 던전 RPG (60fps 실시간 배틀 모션 & 파티클) ====================
+    // ==================== [RPG 액션 리마스터] 미니 용사의 던전 RPG ====================
     function initDungeonRpgGame() {
       const box = document.getElementById("arenaContainer");
 
       const JOBS = {
-        WARRIOR: { name: "전사", icon: "🛡️", maxHp: 135, maxMp: 45, atk: 19, skillName: "🔥 불꽃검기(15MP)", skillMult: 2.15, mpCost: 15, color: "#f97316" },
-        MAGE: { name: "마법사", icon: "🧙", maxHp: 98, maxMp: 85, atk: 16, skillName: "☄️ 메테오(20MP)", skillMult: 2.75, mpCost: 20, color: "#a855f7" },
-        ARCHER: { name: "궁수", icon: "🏹", maxHp: 112, maxMp: 60, atk: 18, skillName: "🌟 빛화살연사(15MP)", skillMult: 2.35, mpCost: 15, color: "#38bdf8" }
+        WARRIOR: {
+          name: "전사", icon: "🛡️", weaponEmoji: "🗡️", color: "#f59e0b",
+          maxHp: 140, maxMp: 45, atk: 19,
+          skillName: "🔥 대지분쇄(15MP)", skillMult: 2.25, mpCost: 15
+        },
+        MAGE: {
+          name: "마법사", icon: "🧙", weaponEmoji: "🪄", color: "#8b5cf6",
+          maxHp: 100, maxMp: 85, atk: 16,
+          skillName: "☄️ 메테오(20MP)", skillMult: 2.85, mpCost: 20
+        },
+        ARCHER: {
+          name: "궁수", icon: "🏹", weaponEmoji: "🏹", color: "#10b981",
+          maxHp: 115, maxMp: 60, atk: 18,
+          skillName: "⚡ 폭풍연사(15MP)", skillMult: 2.4, mpCost: 15
+        }
       };
 
       const MONSTERS = [
-        { name: "초원 슬라임", type: "SLIME", hp: 40, atk: 7, gold: 25, color: "#22c55e" },
-        { name: "동굴 흡혈박쥐", type: "BAT", hp: 48, atk: 10, gold: 32, color: "#8b5cf6" },
-        { name: "저주받은 해골", type: "SKELETON", hp: 60, atk: 13, gold: 42, color: "#e2e8f0" },
-        { name: "화염 고블린", type: "GOBLIN", hp: 74, atk: 15, gold: 52, color: "#ef4444" }
+        { name: "초원 슬라임", icon: "🟢", color: "#22c55e", hp: 42, atk: 8, gold: 28 },
+        { name: "흡혈 박쥐", icon: "🦇", color: "#a855f7", hp: 50, atk: 10, gold: 34 },
+        { name: "저주받은 해골", icon: "💀", color: "#cbd5e1", hp: 64, atk: 12, gold: 42 },
+        { name: "화염 고블린", icon: "👺", color: "#ef4444", hp: 76, atk: 15, gold: 52 }
       ];
 
       const BOSSES = [
-        { name: "👑 [BOSS] 심연의 오크 대장", type: "ORC", hp: 145, atk: 20, gold: 130, color: "#15803d" },
-        { name: "👑 [BOSS] 지옥의 다크 나이트", type: "KNIGHT", hp: 225, atk: 27, gold: 210, color: "#6366f1" },
-        { name: "👑 [BOSS] 고대 레드 드래곤", type: "DRAGON", hp: 330, atk: 35, gold: 380, color: "#dc2626" }
+        { name: "👑 [BOSS] 오크 대군주", icon: "👹", color: "#f97316", hp: 155, atk: 20, gold: 135 },
+        { name: "👑 [BOSS] 심연의 흑기사", icon: "🖤", color: "#6366f1", hp: 240, atk: 27, gold: 220 },
+        { name: "👑 [BOSS] 파멸의 레드드래곤", icon: "🐉", color: "#dc2626", hp: 360, atk: 36, gold: 380 }
       ];
 
       let hero = null;
@@ -1139,74 +1190,80 @@
       let totalScore = 0;
       let logText = "직업을 선택하고 던전 모험을 시작하세요!";
       let stateMode = "SELECT"; // SELECT | BATTLE | CAMP | OVER
-      let isAnimating = false;
+      let isBusy = false; // 애니메이션 진행 중 커맨드 잠금
 
-      // 캔버스 전투 애니메이션 상태
+      // 실시간 캔버스 이펙트 상태
       const anim = {
         tick: 0,
-        heroX: 95,
-        enemyX: 325,
+        heroBaseX: 96,
+        heroBaseY: 162,
+        heroOffsetX: 0,
+        heroOffsetY: 0,
         heroFlash: 0,
+        shieldTimer: 0,
+        weaponSwing: 0,
+
+        enemyBaseX: 332,
+        enemyBaseY: 156,
+        enemyOffsetX: 0,
+        enemyOffsetY: 0,
         enemyFlash: 0,
-        shieldBubble: 0,
-        slashEffect: 0,
+        enemyAlpha: 1,
+        enemyScale: 1,
+
         shake: 0,
+        screenFlash: 0,
+        screenFlashColor: "#ffffff",
+
+        slashes: [],
         projectiles: [],
         particles: [],
+        shockwaves: [],
         popups: []
       };
 
-      function spawnParticles(x, y, color, count, spdScale) {
-        for (let i = 0; i < count; i++) {
-          const ang = Math.random() * Math.PI * 2;
-          const spd = (1 + Math.random() * 4) * (spdScale || 1);
-          anim.particles.push({
-            x, y,
-            vx: Math.cos(ang) * spd,
-            vy: Math.sin(ang) * spd - 1,
-            r: 2 + Math.random() * 3.5,
-            color,
-            life: 24 + Math.floor(Math.random() * 14)
-          });
-        }
-      }
-
-      function addFloatText(x, y, text, color) {
-        anim.popups.push({ x, y, text, color, life: 42 });
-      }
+      const torches = [
+        { x: 75, y: 58 },
+        { x: 215, y: 58 },
+        { x: 355, y: 58 }
+      ];
 
       function renderSelect() {
+        clearAllTimers();
         box.innerHTML = `
           <div class="arena-title">⚔️ 미니 용사의 던전 RPG</div>
-          <div class="arena-rule">직업을 선택해 실시간 전투 모션과 화려한 스킬로 던전 보스를 정복하세요!</div>
+          <div class="arena-rule">실시간 타격·마법·방어 모션 탑재! 직업을 선택해 던전 보스를 물리치세요!</div>
           <div class="rpg-job-grid">
             <button type="button" class="rpg-job-card" onclick="startRpgJob('WARRIOR')">
-              <div style="font-size:32px;">🛡️</div>
-              <div style="font-weight:900; font-size:15px; margin:4px 0;">전사</div>
-              <div style="font-size:11px; color:#94a3b8;">강인한 체력(HP 135)<br/>돌진 베기 & 불꽃검기</div>
+              <div style="font-size:36px;">🛡️</div>
+              <div style="font-weight:900; font-size:15px; margin:5px 0; color:#fbbf24;">전사</div>
+              <div style="font-size:11px; color:#cbd5e1; line-height:1.4;">높은 체력(HP 140)<br/>🔥 대지분쇄 충격파</div>
             </button>
             <button type="button" class="rpg-job-card" onclick="startRpgJob('MAGE')">
-              <div style="font-size:32px;">🧙</div>
-              <div style="font-weight:900; font-size:15px; margin:4px 0;">마법사</div>
-              <div style="font-size:11px; color:#94a3b8;">풍부한 마나(MP 85)<br/>초강력 메테오 소환</div>
+              <div style="font-size:36px;">🧙</div>
+              <div style="font-weight:900; font-size:15px; margin:5px 0; color:#c084fc;">마법사</div>
+              <div style="font-size:11px; color:#cbd5e1; line-height:1.4;">높은 마나(MP 85)<br/>☄️ 하늘에서 메테오 낙하</div>
             </button>
             <button type="button" class="rpg-job-card" onclick="startRpgJob('ARCHER')">
-              <div style="font-size:32px;">🏹</div>
-              <div style="font-weight:900; font-size:15px; margin:4px 0;">궁수</div>
-              <div style="font-size:11px; color:#94a3b8;">치명타 35% 특화<br/>빛화살 연속 사격</div>
+              <div style="font-size:36px;">🏹</div>
+              <div style="font-weight:900; font-size:15px; margin:5px 0; color:#34d399;">궁수</div>
+              <div style="font-size:11px; color:#cbd5e1; line-height:1.4;">치명타 확률 38%<br/>⚡ 초고속 폭풍 화살비</div>
             </button>
           </div>
         `;
       }
 
       function spawnFloorEnemy(fl) {
+        anim.enemyAlpha = 1;
+        anim.enemyScale = 1;
+        anim.enemyOffsetX = 40; // 등장 슬라이드 연출
         if (fl % 5 === 0) {
           const bIdx = Math.min(BOSSES.length - 1, Math.floor(fl / 5) - 1);
           const base = BOSSES[bIdx];
-          const scale = 1 + (fl - 5) * 0.08;
+          const scale = 1 + (fl - 5) * 0.085;
           return {
             name: base.name,
-            type: base.type,
+            icon: base.icon,
             color: base.color,
             hp: Math.round(base.hp * scale),
             maxHp: Math.round(base.hp * scale),
@@ -1219,7 +1276,7 @@
           const scale = 1 + (fl - 1) * 0.14;
           return {
             name: `Lv.${fl} ${base.name}`,
-            type: base.type,
+            icon: base.icon,
             color: base.color,
             hp: Math.round(base.hp * scale),
             maxHp: Math.round(base.hp * scale),
@@ -1230,294 +1287,445 @@
         }
       }
 
-      function drawHeroSprite(ctx, x, y) {
-        const bob = Math.sin(anim.tick * 0.12) * 2.5;
-        ctx.save();
-        ctx.translate(x, y + bob);
-
-        if (anim.heroFlash > 0) {
-          ctx.filter = "brightness(2.5) sepia(1) hue-rotate(-50deg)";
+      function spawnParticles(x, y, color, count, speed = 3.5, gravity = 0.12) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 0.8 + Math.random() * speed;
+          anim.particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 1.2,
+            r: 2.2 + Math.random() * 3.5,
+            color,
+            gravity,
+            life: 24 + Math.floor(Math.random() * 14),
+            maxLife: 38
+          });
         }
-
-        // 그림자
-        ctx.fillStyle = "rgba(0,0,0,0.45)";
-        ctx.beginPath();
-        ctx.ellipse(0, 28 - bob, 20, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 망토
-        ctx.fillStyle = hero.color;
-        ctx.beginPath();
-        ctx.moveTo(-8, -8);
-        ctx.lineTo(-24 - Math.sin(anim.tick * 0.18) * 4, 22);
-        ctx.lineTo(4, 22);
-        ctx.closePath();
-        ctx.fill();
-
-        // 몸통 갑옷/로브
-        ctx.fillStyle = hero.jobKey === "MAGE" ? "#312e81" : (hero.jobKey === "ARCHER" ? "#065f46" : "#334155");
-        ctx.fillRect(-11, -6, 22, 26);
-
-        // 머리 & 투구/모자
-        ctx.fillStyle = "#fde68a";
-        ctx.beginPath();
-        ctx.arc(0, -16, 11, 0, Math.PI * 2);
-        ctx.fill();
-
-        if (hero.jobKey === "WARRIOR") {
-          ctx.fillStyle = "#94a3b8";
-          ctx.beginPath();
-          ctx.arc(0, -19, 12, Math.PI, 0);
-          ctx.fill();
-          ctx.fillStyle = "#ef4444";
-          ctx.fillRect(-3, -34, 6, 6);
-        } else if (hero.jobKey === "MAGE") {
-          ctx.fillStyle = "#6d28d9";
-          ctx.beginPath();
-          ctx.moveTo(-15, -22);
-          ctx.lineTo(15, -22);
-          ctx.lineTo(0, -42);
-          ctx.closePath();
-          ctx.fill();
-        } else {
-          ctx.fillStyle = "#10b981";
-          ctx.beginPath();
-          ctx.moveTo(-13, -20);
-          ctx.lineTo(13, -22);
-          ctx.lineTo(-4, -34);
-          ctx.closePath();
-          ctx.fill();
-        }
-
-        // 눈
-        ctx.fillStyle = "#0f172a";
-        ctx.fillRect(4, -18, 3, 4);
-
-        // 무기 렌더링 (강화 단계에 따른 광원 효과)
-        const glowColor = hero.weaponLv >= 5 ? "#fbbf24" : (hero.weaponLv >= 2 ? "#38bdf8" : null);
-        if (glowColor) {
-          ctx.shadowColor = glowColor;
-          ctx.shadowBlur = 10 + hero.weaponLv * 2;
-        }
-
-        if (hero.jobKey === "WARRIOR") {
-          ctx.save();
-          ctx.translate(14, 4);
-          ctx.rotate(anim.slashEffect > 0 ? 1.1 : -0.35);
-          ctx.fillStyle = "#e2e8f0";
-          ctx.fillRect(-3, -32, 6, 32);
-          ctx.fillStyle = "#fbbf24";
-          ctx.fillRect(-8, -4, 16, 4);
-          ctx.restore();
-        } else if (hero.jobKey === "MAGE") {
-          ctx.fillStyle = "#92400e";
-          ctx.fillRect(14, -22, 4, 44);
-          ctx.fillStyle = "#38bdf8";
-          ctx.beginPath();
-          ctx.arc(16, -25, 6, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          ctx.strokeStyle = "#d97706";
-          ctx.lineWidth = 3;
-          ctx.beginPath();
-          ctx.arc(12, 2, 18, -Math.PI * 0.45, Math.PI * 0.45);
-          ctx.stroke();
-        }
-        ctx.shadowBlur = 0;
-
-        // 방어 쉴드 돔 이펙트
-        if (anim.shieldBubble > 0) {
-          ctx.beginPath();
-          ctx.arc(0, 0, 36 + Math.sin(anim.tick * 0.3) * 2, 0, Math.PI * 2);
-          ctx.fillStyle = "rgba(52, 211, 153, 0.22)";
-          ctx.fill();
-          ctx.strokeStyle = "#34d399";
-          ctx.lineWidth = 2.5;
-          ctx.stroke();
-        }
-
-        ctx.restore();
       }
 
-      function drawEnemySprite(ctx, x, y) {
-        if (!enemy || enemy.hp <= 0) return;
-        const bob = Math.sin(anim.tick * 0.1 + 1.5) * 3;
-        const scale = enemy.isBoss ? 1.38 : 1.0;
-
-        ctx.save();
-        ctx.translate(x, y + bob);
-        ctx.scale(scale, scale);
-
-        if (anim.enemyFlash > 0) {
-          ctx.filter = "brightness(2.8)";
-        }
-
-        // 그림자
-        ctx.fillStyle = "rgba(0,0,0,0.45)";
-        ctx.beginPath();
-        ctx.ellipse(0, 28 - bob, 22, 6, 0, 0, Math.PI * 2);
-        ctx.fill();
-
-        // 몬스터 본체 형태
-        ctx.fillStyle = enemy.color;
-        if (enemy.type === "SLIME") {
-          ctx.beginPath();
-          ctx.arc(0, 10, 22, Math.PI, 0);
-          ctx.lineTo(24, 24);
-          ctx.lineTo(-24, 24);
-          ctx.closePath();
-          ctx.fill();
-        } else if (enemy.type === "DRAGON" || enemy.type === "BAT") {
-          // 날개
-          const flap = Math.sin(anim.tick * 0.25) * 10;
-          ctx.beginPath();
-          ctx.moveTo(0, 0);
-          ctx.lineTo(28, -18 + flap);
-          ctx.lineTo(20, 10);
-          ctx.closePath();
-          ctx.fill();
-          ctx.beginPath();
-          ctx.arc(0, 4, 20, 0, Math.PI * 2);
-          ctx.fill();
-        } else {
-          // 인간형 몬스터 (해골/고블린/오크/다크나이트)
-          ctx.fillRect(-16, -12, 32, 36);
-          ctx.beginPath();
-          ctx.arc(0, -20, 14, 0, Math.PI * 2);
-          ctx.fill();
-          // 뿔
-          ctx.fillStyle = "#fef08a";
-          ctx.beginPath();
-          ctx.moveTo(-12, -28); ctx.lineTo(-18, -40); ctx.lineTo(-5, -31); ctx.fill();
-          ctx.beginPath();
-          ctx.moveTo(12, -28); ctx.lineTo(18, -40); ctx.lineTo(5, -31); ctx.fill();
-        }
-
-        // 날카로운 눈빛
-        ctx.fillStyle = "#fef08a";
-        ctx.beginPath();
-        ctx.arc(-7, -6, 3.5, 0, Math.PI * 2);
-        ctx.arc(5, -6, 3.5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.fillStyle = "#dc2626";
-        ctx.fillRect(-8, -7, 2, 3);
-        ctx.fillRect(4, -7, 2, 3);
-
-        ctx.restore();
+      function addFloatingPopup(x, y, text, color, isBig) {
+        anim.popups.push({
+          x: x + (Math.random() - 0.5) * 20,
+          y,
+          vy: -1.6,
+          text,
+          color: color || "#ffffff",
+          size: isBig ? 21 : 16,
+          life: 44
+        });
       }
 
-      function startBattleCanvasLoop() {
-        function frame() {
-          const canvas = document.getElementById("rpgBattleCanvas");
-          if (!canvas) return;
-          const ctx = canvas.getContext("2d");
+      function addSlashEffect(x, y, color, scale = 1) {
+        anim.slashes.push({ x, y, color, scale, progress: 0 });
+      }
+
+      function addShockwave(x, y, color, maxR = 80) {
+        anim.shockwaves.push({ x, y, color, r: 8, maxR, alpha: 1 });
+      }
+
+      function scheduleTimeout(fn, ms) {
+        const id = setTimeout(fn, ms);
+        activeTimers.push(id);
+        return id;
+      }
+
+      function buildStageDOM() {
+        box.innerHTML = `
+          <div class="arena-title">⚔️ 미니 용사의 던전 RPG</div>
+          <div class="hud-strip">
+            <span>층수: <strong id="rpgFloorTxt" style="color:#fbbf24;">지하 1층</strong></span>
+            <span>점수: <strong id="rpgScoreTxt" style="color:#38bdf8;">0점</strong></span>
+            <span>골드: <strong id="rpgGoldTxt" style="color:#fde047;">💰 30G</strong></span>
+          </div>
+
+          <div class="rpg-stage-box">
+            <canvas id="rpgBattleCanvas" class="game-canvas" width="430" height="225"></canvas>
+
+            <div class="rpg-stat-bars">
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:900;">
+                  <span id="rpgHeroTitle">${hero.icon} ${playerNick}</span>
+                  <span id="rpgHeroAtk" style="color:#fbbf24;">ATK ${hero.atk}</span>
+                </div>
+                <div style="font-size:11px; color:#34d399; font-weight:800; margin-top:3px;" id="rpgHeroHpTxt">HP ${hero.hp}/${hero.maxHp}</div>
+                <div class="rpg-bar-track"><div id="rpgHeroHpBar" class="rpg-hero-hp" style="width:100%;"></div></div>
+                <div style="font-size:11px; color:#60a5fa; font-weight:800; margin-top:3px;" id="rpgHeroMpTxt">MP ${hero.mp}/${hero.maxMp}</div>
+                <div class="rpg-bar-track"><div id="rpgHeroMpBar" class="rpg-hero-mp" style="width:100%;"></div></div>
+              </div>
+
+              <div>
+                <div style="display:flex; justify-content:space-between; font-size:11.5px; font-weight:900;">
+                  <span id="rpgEnemyTitle" style="color:#f87171;">${enemy.name}</span>
+                </div>
+                <div style="font-size:11px; color:#fca5a5; font-weight:800; margin-top:3px;" id="rpgEnemyHpTxt">HP ${enemy.hp}/${enemy.maxHp}</div>
+                <div class="rpg-bar-track"><div id="rpgEnemyHpBar" class="rpg-hp-fill" style="width:100%;"></div></div>
+                <div style="font-size:11px; color:#94a3b8; font-weight:800; margin-top:6px;" id="rpgEnemyAtkTxt">몬스터 공격력: ${enemy.atk}</div>
+              </div>
+            </div>
+
+            <div id="rpgLogBox" class="rpg-log">${logText}</div>
+            <div id="rpgCmdArea"></div>
+          </div>
+          <div id="rpgResultArea"></div>
+        `;
+      }
+
+      function syncRpgHud() {
+        const flEl = document.getElementById("rpgFloorTxt");
+        if (!flEl) return;
+        flEl.textContent = (enemy && enemy.isBoss ? "👑 BOSS " : "지하 ") + floor + "층";
+        document.getElementById("rpgScoreTxt").textContent = totalScore.toLocaleString() + "점";
+        document.getElementById("rpgGoldTxt").textContent = "💰 " + hero.gold + "G";
+
+        document.getElementById("rpgHeroTitle").innerHTML = `${hero.icon} ${hero.jobName} <span style="color:#fbbf24;">+${hero.weaponLv}강</span>`;
+        document.getElementById("rpgHeroAtk").textContent = "ATK " + hero.atk;
+        document.getElementById("rpgHeroHpTxt").textContent = `HP ${hero.hp} / ${hero.maxHp}`;
+        document.getElementById("rpgHeroHpBar").style.width = Math.max(0, Math.round((hero.hp / hero.maxHp) * 100)) + "%";
+        document.getElementById("rpgHeroMpTxt").textContent = `MP ${hero.mp} / ${hero.maxMp}`;
+        document.getElementById("rpgHeroMpBar").style.width = Math.max(0, Math.round((hero.mp / hero.maxMp) * 100)) + "%";
+
+        document.getElementById("rpgEnemyTitle").textContent = enemy.name;
+        document.getElementById("rpgEnemyTitle").style.color = enemy.isBoss ? "#fbbf24" : "#f87171";
+        document.getElementById("rpgEnemyHpTxt").textContent = `HP ${enemy.hp} / ${enemy.maxHp}`;
+        document.getElementById("rpgEnemyHpBar").style.width = Math.max(0, Math.round((enemy.hp / enemy.maxHp) * 100)) + "%";
+        document.getElementById("rpgEnemyAtkTxt").textContent = `위협 공격력: ${enemy.atk} ${enemy.isBoss ? "(보스 강타 주의!)" : ""}`;
+
+        document.getElementById("rpgLogBox").innerHTML = logText;
+
+        const cmdArea = document.getElementById("rpgCmdArea");
+        const disAttr = isBusy ? "disabled" : "";
+        if (stateMode === "BATTLE") {
+          cmdArea.innerHTML = `
+            <div class="rpg-cmd-grid">
+              <button type="button" class="rpg-cmd-btn atk" ${disAttr} onclick="rpgAction('ATTACK')">⚔️ 돌격 베기<br/><span style="font-size:10px; font-weight:700; color:#fecaca;">기본 타격</span></button>
+              <button type="button" class="rpg-cmd-btn skl" ${disAttr} onclick="rpgAction('SKILL')">${hero.skillName}<br/><span style="font-size:10px; font-weight:700; color:#bfdbfe;">필살 스킬</span></button>
+              <button type="button" class="rpg-cmd-btn heal" ${disAttr} onclick="rpgAction('DEFEND')">🛡️ 마법방패<br/><span style="font-size:10px; font-weight:700; color:#a7f3d0;">피해감소+회복</span></button>
+            </div>
+          `;
+        } else if (stateMode === "CAMP") {
+          const upgCost = 35 + hero.weaponLv * 15;
+          cmdArea.innerHTML = `
+            <div class="rpg-cmd-grid">
+              <button type="button" class="rpg-cmd-btn skl" onclick="rpgCamp('UPGRADE')">🔨 무기 제련<br/><span style="font-size:10.5px; color:#fde047;">비용 ${upgCost}G</span></button>
+              <button type="button" class="rpg-cmd-btn heal" onclick="rpgCamp('POTION')">🧪 성수 회복<br/><span style="font-size:10.5px; color:#fde047;">비용 25G</span></button>
+              <button type="button" class="rpg-cmd-btn atk" onclick="rpgCamp('NEXT')">🚪 다음 층 진격<br/><span style="font-size:10.5px; color:#fecaca;">지하 ${floor + 1}층</span></button>
+            </div>
+          `;
+        } else {
+          cmdArea.innerHTML = "";
+        }
+      }
+
+      function startCanvasBattleLoop() {
+        const canvas = document.getElementById("rpgBattleCanvas");
+        if (!canvas) return;
+        const ctx = canvas.getContext("2d");
+
+        function drawFrame() {
+          if (activeGameId !== "dungeon_rpg" || stateMode === "SELECT") return;
           anim.tick++;
 
+          // 오프셋 자연 복귀 보간
+          anim.heroOffsetX *= 0.80;
+          anim.heroOffsetY *= 0.80;
+          anim.enemyOffsetX *= 0.82;
+          anim.enemyOffsetY *= 0.82;
           if (anim.heroFlash > 0) anim.heroFlash--;
           if (anim.enemyFlash > 0) anim.enemyFlash--;
-          if (anim.shieldBubble > 0) anim.shieldBubble--;
-          if (anim.slashEffect > 0) anim.slashEffect--;
+          if (anim.shieldTimer > 0) anim.shieldTimer--;
+          if (anim.weaponSwing > 0) anim.weaponSwing--;
 
           ctx.save();
           if (anim.shake > 0) {
             anim.shake--;
-            ctx.translate((Math.random() - 0.5) * 9, (Math.random() - 0.5) * 9);
+            ctx.translate((Math.random() - 0.5) * 11, (Math.random() - 0.5) * 11);
           }
 
-          // 던전 배경
-          const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
-          bg.addColorStop(0, "#090d16");
-          bg.addColorStop(0.75, "#1e1b4b");
-          bg.addColorStop(1, "#0f172a");
-          ctx.fillStyle = bg;
+          // 1. 던전 석재 벽 배경
+          const wallGrad = ctx.createLinearGradient(0, 0, 0, canvas.height);
+          wallGrad.addColorStop(0, enemy.isBoss ? "#2a0a18" : "#0f172a");
+          wallGrad.addColorStop(0.7, enemy.isBoss ? "#18081c" : "#1e1b4b");
+          wallGrad.addColorStop(1, "#090d16");
+          ctx.fillStyle = wallGrad;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-          // 배경 석조 기둥 & 횃불
-          ctx.fillStyle = "rgba(30, 41, 59, 0.65)";
-          ctx.fillRect(45, 18, 26, 125);
-          ctx.fillRect(350, 18, 26, 125);
-          [58, 363].forEach(tx => {
-            const flicker = Math.sin(anim.tick * 0.3 + tx) * 2;
+          // 벽돌 무늬
+          ctx.strokeStyle = "rgba(148, 163, 184, 0.08)";
+          ctx.lineWidth = 1;
+          for (let row = 0; row < 6; row++) {
+            const wy = row * 28;
+            ctx.beginPath();
+            ctx.moveTo(0, wy);
+            ctx.lineTo(canvas.width, wy);
+            ctx.stroke();
+            const shift = (row % 2) * 26;
+            for (let col = shift; col < canvas.width; col += 52) {
+              ctx.beginPath();
+              ctx.moveTo(col, wy);
+              ctx.lineTo(col, wy + 28);
+              ctx.stroke();
+            }
+          }
+
+          // 횃불 조명 연출
+          torches.forEach((tc, idx) => {
+            const flicker = Math.sin(anim.tick * 0.22 + idx * 2) * 4;
+            const glow = ctx.createRadialGradient(tc.x, tc.y - 6, 3, tc.x, tc.y - 6, 48 + flicker);
+            glow.addColorStop(0, "rgba(251, 191, 36, 0.36)");
+            glow.addColorStop(0.5, "rgba(234, 88, 12, 0.14)");
+            glow.addColorStop(1, "rgba(234, 88, 12, 0)");
+            ctx.fillStyle = glow;
+            ctx.beginPath();
+            ctx.arc(tc.x, tc.y - 6, 52, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 횃불 기둥 & 불꽃
+            ctx.fillStyle = "#78350f";
+            ctx.fillRect(tc.x - 3, tc.y, 6, 16);
             ctx.fillStyle = "#f97316";
             ctx.beginPath();
-            ctx.arc(tx, 52, 6 + flicker * 0.4, 0, Math.PI * 2);
+            ctx.arc(tc.x, tc.y - 4, 6 + flicker * 0.25, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = "#fef08a";
+            ctx.beginPath();
+            ctx.arc(tc.x, tc.y - 4, 3, 0, Math.PI * 2);
             ctx.fill();
           });
 
           // 던전 바닥 타일
           ctx.fillStyle = "#1e293b";
-          ctx.fillRect(0, 142, canvas.width, 38);
-          ctx.strokeStyle = "#334155";
+          ctx.fillRect(0, 184, canvas.width, canvas.height - 184);
+          ctx.strokeStyle = "#475569";
           ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(0, 142);
-          ctx.lineTo(canvas.width, 142);
+          ctx.moveTo(0, 184);
+          ctx.lineTo(canvas.width, 184);
           ctx.stroke();
 
-          // 용사 & 몬스터 그리기
-          drawHeroSprite(ctx, anim.heroX, 114);
-          drawEnemySprite(ctx, anim.enemyX, 114);
+          // 2. 용사 렌더링 (숨쉬기 + 돌격 오프셋 + 무기 오라)
+          const hBob = Math.sin(anim.tick * 0.1) * 3.5;
+          const hx = anim.heroBaseX + anim.heroOffsetX;
+          const hy = anim.heroBaseY + anim.heroOffsetY + (hero.hp > 0 ? hBob : 8);
 
-          // 검기 궤적 이펙트
-          if (anim.slashEffect > 0) {
-            ctx.strokeStyle = "#fde047";
-            ctx.lineWidth = 4;
+          // 그림자
+          ctx.fillStyle = "rgba(0,0,0,0.45)";
+          ctx.beginPath();
+          ctx.ellipse(hx, 188, 24, 6, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          // 강화 무기 오라
+          if (hero.weaponLv >= 2 && hero.hp > 0) {
             ctx.beginPath();
-            ctx.arc(anim.enemyX - 18, 110, 32, -0.9, 0.9);
-            ctx.stroke();
+            ctx.arc(hx, hy - 6, 26 + Math.sin(anim.tick * 0.15) * 3, 0, Math.PI * 2);
+            ctx.fillStyle = hero.weaponLv >= 5 ? "rgba(251, 191, 36, 0.20)" : "rgba(56, 189, 248, 0.15)";
+            ctx.fill();
           }
 
-          // 투사체 (화살 / 파이어볼 / 메테오)
-          for (let i = anim.projectiles.length - 1; i >= 0; i--) {
-            const pr = anim.projectiles[i];
+          ctx.save();
+          ctx.translate(hx, hy);
+          if (anim.heroFlash > 0 && anim.heroFlash % 2 === 0) {
+            ctx.filter = "brightness(2.5)";
+          }
+          ctx.font = "44px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(hero.hp > 0 ? hero.icon : "😵", 0, 0);
+
+          // 손에 들린 무기와 휘두르기 모션
+          if (hero.hp > 0) {
+            ctx.save();
+            ctx.translate(18, 2);
+            const swingAngle = anim.weaponSwing > 0 ? (10 - anim.weaponSwing) * 0.22 : Math.sin(anim.tick * 0.1) * 0.1;
+            ctx.rotate(swingAngle);
+            ctx.font = "25px sans-serif";
+            ctx.fillText(hero.weaponEmoji, 6, -6);
+            ctx.restore();
+          }
+          ctx.restore();
+
+          // 마법 방어막 이펙트
+          if (anim.shieldTimer > 0) {
+            ctx.save();
+            ctx.translate(hx + 6, hy - 2);
+            ctx.beginPath();
+            for (let s = 0; s < 6; s++) {
+              const a = (s / 6) * Math.PI * 2 + anim.tick * 0.04;
+              const rx = Math.cos(a) * 34;
+              const ry = Math.sin(a) * 34;
+              if (s === 0) ctx.moveTo(rx, ry);
+              else ctx.lineTo(rx, ry);
+            }
+            ctx.closePath();
+            ctx.fillStyle = "rgba(56, 189, 248, 0.24)";
+            ctx.fill();
+            ctx.strokeStyle = "#38bdf8";
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+            ctx.restore();
+          }
+
+          // 3. 몬스터 렌더링
+          if (enemy.hp <= 0 && anim.enemyAlpha > 0) {
+            anim.enemyAlpha = Math.max(0, anim.enemyAlpha - 0.06);
+            anim.enemyScale += 0.02;
+          }
+
+          if (anim.enemyAlpha > 0) {
+            const eBob = Math.sin(anim.tick * 0.09 + 1.5) * (enemy.isBoss ? 5 : 3.5);
+            const ex = anim.enemyBaseX + anim.enemyOffsetX;
+            const ey = anim.enemyBaseY + anim.enemyOffsetY + eBob - (enemy.isBoss ? 10 : 0);
+
+            ctx.fillStyle = "rgba(0,0,0,0.5)";
+            ctx.beginPath();
+            ctx.ellipse(ex, 188, enemy.isBoss ? 36 : 25, 7, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            if (enemy.isBoss) {
+              ctx.beginPath();
+              ctx.arc(ex, ey, 40 + Math.sin(anim.tick * 0.18) * 4, 0, Math.PI * 2);
+              ctx.fillStyle = "rgba(239, 68, 68, 0.22)";
+              ctx.fill();
+            }
+
+            ctx.save();
+            ctx.globalAlpha = anim.enemyAlpha;
+            ctx.translate(ex, ey);
+            ctx.scale(anim.enemyScale, anim.enemyScale);
+            if (anim.enemyFlash > 0) {
+              ctx.filter = "brightness(2.8) contrast(1.5)";
+            }
+            ctx.font = (enemy.isBoss ? "64px" : "48px") + " sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(enemy.icon, 0, 0);
+            ctx.restore();
+          } else if (stateMode === "CAMP") {
+            // 캠프 정비 시 보물상자 & 모닥불 표시
+            ctx.font = "42px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText("🔥", anim.enemyBaseX - 24, 166 + Math.sin(anim.tick * 0.2) * 2);
+            ctx.fillText("🧰", anim.enemyBaseX + 22, 168);
+          }
+
+          // 4. 투사체(메테오, 화살, 마법구) 업데이트 & 렌더링
+          for (let p = anim.projectiles.length - 1; p >= 0; p--) {
+            const pr = anim.projectiles[p];
             pr.x += pr.vx;
             pr.y += pr.vy;
-            ctx.fillStyle = pr.color;
-            ctx.shadowColor = pr.color;
-            ctx.shadowBlur = 12;
-            ctx.beginPath();
-            ctx.arc(pr.x, pr.y, pr.r, 0, Math.PI * 2);
-            ctx.fill();
-            ctx.shadowBlur = 0;
+            pr.life--;
 
-            if (Math.hypot(pr.x - pr.tx, pr.y - pr.ty) < 22) {
-              if (pr.onHit) pr.onHit();
-              anim.projectiles.splice(i, 1);
+            // 꼬리 파티클
+            anim.particles.push({
+              x: pr.x, y: pr.y,
+              vx: (Math.random() - 0.5) * 1.2,
+              vy: (Math.random() - 0.5) * 1.2,
+              r: pr.size * 0.35,
+              color: pr.color,
+              gravity: 0,
+              life: 10, maxLife: 10
+            });
+
+            ctx.save();
+            ctx.translate(pr.x, pr.y);
+            ctx.rotate(Math.atan2(pr.vy, pr.vx));
+            ctx.font = pr.size + "px sans-serif";
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.fillText(pr.emoji, 0, 0);
+            ctx.restore();
+
+            if (pr.life <= 0) {
+              if (pr.onArrive) pr.onArrive(pr.x, pr.y);
+              anim.projectiles.splice(p, 1);
             }
           }
 
-          // 파티클
-          for (let p = anim.particles.length - 1; p >= 0; p--) {
-            const pt = anim.particles[p];
+          // 5. 검기 베기(Slash) 호 궤적 렌더링
+          for (let s = anim.slashes.length - 1; s >= 0; s--) {
+            const sl = anim.slashes[s];
+            sl.progress += 0.14;
+            ctx.save();
+            ctx.translate(sl.x, sl.y);
+            ctx.rotate(-0.6 + sl.progress * 0.5);
+            ctx.scale(sl.scale, sl.scale);
+            ctx.beginPath();
+            ctx.arc(0, 0, 38, -Math.PI * 0.45, Math.PI * 0.45);
+            ctx.strokeStyle = sl.color;
+            ctx.lineWidth = Math.max(1, (1 - sl.progress) * 9);
+            ctx.lineCap = "round";
+            ctx.shadowColor = sl.color;
+            ctx.shadowBlur = 12;
+            ctx.stroke();
+            ctx.restore();
+            if (sl.progress >= 1) anim.slashes.splice(s, 1);
+          }
+
+          // 6. 충격파(Shockwave) 링 렌더링
+          for (let w = anim.shockwaves.length - 1; w >= 0; w--) {
+            const sw = anim.shockwaves[w];
+            sw.r += (sw.maxR - sw.r) * 0.22;
+            sw.alpha -= 0.07;
+            ctx.save();
+            ctx.globalAlpha = Math.max(0, sw.alpha);
+            ctx.beginPath();
+            ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
+            ctx.strokeStyle = sw.color;
+            ctx.lineWidth = 4;
+            ctx.stroke();
+            ctx.restore();
+            if (sw.alpha <= 0) anim.shockwaves.splice(w, 1);
+          }
+
+          // 7. 파티클 입자
+          for (let i = anim.particles.length - 1; i >= 0; i--) {
+            const pt = anim.particles[i];
             pt.x += pt.vx;
             pt.y += pt.vy;
-            pt.vy += 0.15;
+            pt.vy += pt.gravity;
             pt.life--;
-            ctx.globalAlpha = Math.max(0, pt.life / 30);
+            ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
             ctx.fillStyle = pt.color;
             ctx.beginPath();
             ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
             ctx.fill();
             ctx.globalAlpha = 1;
-            if (pt.life <= 0) anim.particles.splice(p, 1);
+            if (pt.life <= 0) anim.particles.splice(i, 1);
           }
 
-          // 플로팅 데미지/힐 텍스트
-          ctx.font = "900 15px sans-serif";
-          ctx.textAlign = "center";
+          // 8. 데미지/회복 플로팅 숫자 팝업
           for (let u = anim.popups.length - 1; u >= 0; u--) {
             const pop = anim.popups[u];
+            pop.y += pop.vy;
+            pop.vy *= 0.94;
+            pop.life--;
+            ctx.save();
+            ctx.globalAlpha = Math.min(1, pop.life / 16);
+            ctx.font = `900 ${pop.size}px sans-serif`;
+            ctx.textAlign = "center";
+            ctx.lineWidth = 4;
+            ctx.strokeStyle = "#020617";
+            ctx.strokeText(pop.text, pop.x, pop.y);
             ctx.fillStyle = pop.color;
             ctx.fillText(pop.text, pop.x, pop.y);
-            pop.y -= 0.85;
-            pop.life--;
+            ctx.restore();
             if (pop.life <= 0) anim.popups.splice(u, 1);
           }
 
+          // 9. 필살기 전체 화면 플래시
+          if (anim.screenFlash > 0) {
+            ctx.fillStyle = anim.screenFlashColor;
+            ctx.globalAlpha = anim.screenFlash * 0.06;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.globalAlpha = 1;
+            anim.screenFlash--;
+          }
+
           ctx.restore();
-          activeAnimFrame = requestAnimationFrame(frame);
+          activeAnimFrame = requestAnimationFrame(drawFrame);
         }
-        activeAnimFrame = requestAnimationFrame(frame);
+
+        activeAnimFrame = requestAnimationFrame(drawFrame);
       }
 
       window.startRpgJob = function(jobKey) {
@@ -1527,6 +1735,7 @@
           jobKey,
           jobName: j.name,
           icon: j.icon,
+          weaponEmoji: j.weaponEmoji,
           color: j.color,
           hp: j.maxHp,
           maxHp: j.maxHp,
@@ -1534,629 +1743,833 @@
           maxMp: j.maxMp,
           atk: j.atk,
           weaponLv: 0,
-          gold: 30,
+          gold: 40,
           skillName: j.skillName,
           skillMult: j.skillMult,
           mpCost: j.mpCost
         };
         floor = 1;
         totalScore = 0;
+        isBusy = false;
         enemy = spawnFloorEnemy(floor);
         stateMode = "BATTLE";
-        isAnimating = false;
-        logText = `던전 1층에 진입했습니다! [${enemy.name}] 등장!`;
-        renderRpgUI();
-        startBattleCanvasLoop();
+        logText = `🚪 지하 1층 진입! 야생의 [${enemy.name}]가 앞을 가로막습니다!`;
+        buildStageDOM();
+        syncRpgHud();
+        startCanvasBattleLoop();
       };
 
-      function triggerEnemyTurn(defending) {
+      function handleVictory() {
+        SFX.clear();
+        isBusy = false;
+        hero.gold += enemy.gold;
+        const pts = (enemy.isBoss ? 380 : 130) + floor * 25;
+        totalScore += pts;
+        hero.mp = Math.min(hero.maxMp, hero.mp + 12);
+        stateMode = "CAMP";
+        spawnParticles(anim.enemyBaseX, anim.enemyBaseY, "#fbbf24", 30, 4.8);
+        addFloatingPopup(anim.enemyBaseX, anim.enemyBaseY - 30, `+${enemy.gold}G`, "#fde047", true);
+        logText = `🎉 [${enemy.name}] 토벌 완료! 💰+${enemy.gold}G · 🏆+${pts}점 획득!<br/>모닥불에서 무기를 제련하거나 다음 층으로 진격하세요.`;
+        syncRpgHud();
+      }
+
+      function runEnemyCounter(defending) {
         if (enemy.hp <= 0) {
-          isAnimating = false;
+          handleVictory();
           return;
         }
-        setTimeout(() => {
-          // 몬스터 돌진 모션
-          anim.enemyX = 165;
-          setTimeout(() => {
-            anim.enemyX = 325;
-            const rawDmg = Math.max(2, enemy.atk + Math.floor(Math.random() * 5) - 2);
-            const finalDmg = defending ? Math.max(1, Math.floor(rawDmg * 0.3)) : rawDmg;
+
+        scheduleTimeout(() => {
+          // 몬스터 돌격 모션
+          anim.enemyOffsetX = -155;
+          anim.weaponSwing = 0;
+          SFX.slash();
+
+          scheduleTimeout(() => {
+            const rawDmg = Math.max(3, enemy.atk + Math.floor(Math.random() * 6) - 2);
+            const finalDmg = defending ? Math.max(1, Math.floor(rawDmg * 0.30)) : rawDmg;
             hero.hp = Math.max(0, hero.hp - finalDmg);
 
             if (defending) {
               SFX.shieldBreak();
-              anim.shieldBubble = 20;
-              spawnParticles(95, 110, "#34d399", 14, 1.0);
-              addFloatText(95, 72, `🛡️ 방어! -${finalDmg}`, "#34d399");
+              anim.heroOffsetX = -10;
+              addShockwave(anim.heroBaseX + 10, anim.heroBaseY, "#38bdf8", 55);
+              spawnParticles(anim.heroBaseX + 14, anim.heroBaseY, "#38bdf8", 16, 3.2);
+              addFloatingPopup(anim.heroBaseX, anim.heroBaseY - 36, `방어! -${finalDmg}`, "#7dd3fc", false);
+              logText += `<br/>🛡️ 마법 방패가 충격을 흡수! (${finalDmg} 피해만 입음)`;
             } else {
               SFX.boom();
-              anim.heroFlash = 10;
-              anim.shake = 10;
-              spawnParticles(95, 110, "#ef4444", 16, 1.1);
-              addFloatText(95, 72, `-${finalDmg}`, "#f87171");
+              anim.heroOffsetX = -26;
+              anim.heroFlash = 8;
+              anim.shake = enemy.isBoss ? 12 : 7;
+              addSlashEffect(anim.heroBaseX, anim.heroBaseY, "#ef4444", 0.9);
+              spawnParticles(anim.heroBaseX, anim.heroBaseY, "#ef4444", 18, 3.8);
+              addFloatingPopup(anim.heroBaseX, anim.heroBaseY - 36, `-${finalDmg}`, "#f87171", enemy.isBoss);
+              logText += `<br/>👾 ${enemy.name}의 맹공격! 용사에게 ${finalDmg}의 피해!`;
             }
-
-            logText += `<br/>👾 ${enemy.name}의 공격! ${finalDmg} 피해를 입었습니다.`;
-            isAnimating = false;
 
             if (hero.hp <= 0) {
               SFX.gameover();
+              isBusy = false;
               stateMode = "OVER";
-              const finalScore = (floor - 1) * 150 + totalScore;
+              const finalScore = (floor - 1) * 160 + totalScore;
               submitScore("dungeon_rpg", finalScore);
               const grade = floor >= 15
-                ? "👑 드래곤 슬레이어! 전설의 영웅!"
-                : (floor >= 8 ? "⚔️ 던전 정복자! 최상위 용사!" : "🛡️ 모험을 마친 견습 용사!");
+                ? "👑 드래곤 슬레이어! 전설의 대영웅!"
+                : (floor >= 8 ? "⚔️ 던전 정복자! 베테랑 용사!" : "🛡️ 끝까지 싸운 명예로운 용사!");
               const shareMsg = `⚔️ [미니 용사의 던전 RPG] ${playerNick}(${hero.jobName} +${hero.weaponLv}강) 기록: 지하 ${floor}층 도달 / ${finalScore.toLocaleString()}점 (${grade}) — 몇 층까지 돌파 가능?`;
-              updateRpgDomState(renderResultBox("dungeon_rpg", grade, `지하 ${floor}층 도달 · 최종 ${finalScore.toLocaleString()}점`, shareMsg));
+              syncRpgHud();
+              document.getElementById("rpgResultArea").innerHTML = renderResultBox(
+                "dungeon_rpg",
+                grade,
+                `지하 ${floor}층 도달 · 최종 ${finalScore.toLocaleString()}점`,
+                shareMsg
+              );
             } else {
-              updateRpgDomState();
+              isBusy = false;
+              syncRpgHud();
             }
-          }, 180);
-        }, 380);
-      }
-
-      function handleVictory() {
-        SFX.clear();
-        spawnParticles(325, 110, "#fbbf24", 28, 1.5);
-        addFloatText(325, 70, "VICTORY!", "#fde047");
-        hero.gold += enemy.gold;
-        const pts = (enemy.isBoss ? 350 : 120) + floor * 20;
-        totalScore += pts;
-        hero.mp = Math.min(hero.maxMp, hero.mp + 10);
-        stateMode = "CAMP";
-        isAnimating = false;
-        logText = `🎉 [${enemy.name}] 격파! +${enemy.gold}G & +${pts}점 획득! 정비 후 다음 층으로 이동하세요.`;
-        updateRpgDomState();
+          }, 150);
+        }, 420);
       }
 
       window.rpgAction = function(act) {
-        if (stateMode !== "BATTLE" || isAnimating) return;
+        if (stateMode !== "BATTLE" || isBusy) return;
 
         if (act === "ATTACK") {
-          isAnimating = true;
-          updateRpgDomState();
-          const isCrit = Math.random() < (hero.jobKey === "ARCHER" ? 0.35 : 0.15);
-          const dmg = Math.round((hero.atk + Math.floor(Math.random() * 5)) * (isCrit ? 1.65 : 1));
+          isBusy = true;
+          syncRpgHud();
 
-          if (hero.jobKey === "WARRIOR") {
-            anim.heroX = 265;
-            anim.slashEffect = 12;
-            setTimeout(() => {
-              anim.heroX = 95;
-              enemy.hp = Math.max(0, enemy.hp - dmg);
-              anim.enemyFlash = 10;
-              anim.shake = isCrit ? 12 : 6;
-              if (isCrit) SFX.star(); else SFX.slash();
-              spawnParticles(325, 110, isCrit ? "#fbbf24" : "#f97316", isCrit ? 22 : 12, 1.2);
-              addFloatText(325, 70, `${isCrit ? "💥CRIT " : ""}-${dmg}`, isCrit ? "#fde047" : "#ffffff");
-              logText = `${isCrit ? "💥 치명타 돌진 베기! " : "⚔️ 검격! "}적에게 ${dmg} 피해!`;
-              updateRpgDomState();
-              if (enemy.hp <= 0) handleVictory();
-              else triggerEnemyTurn(false);
-            }, 190);
-          } else {
-            SFX.slash();
+          const isCrit = Math.random() < (hero.jobKey === "ARCHER" ? 0.38 : 0.18);
+          const dmg = Math.round((hero.atk + Math.floor(Math.random() * 6)) * (isCrit ? 1.7 : 1));
+
+          if (hero.jobKey === "ARCHER") {
+            // 궁수 일반공격: 빠른 화살 발사
+            anim.heroOffsetX = -8;
+            anim.weaponSwing = 10;
+            SFX.laser();
             anim.projectiles.push({
-              x: 115, y: 108, tx: 325, ty: 108, vx: 13, vy: 0, r: 7,
-              color: hero.jobKey === "MAGE" ? "#a855f7" : "#38bdf8",
-              onHit() {
-                enemy.hp = Math.max(0, enemy.hp - dmg);
-                anim.enemyFlash = 10;
-                anim.shake = isCrit ? 12 : 6;
-                if (isCrit) SFX.star(); else SFX.boom();
-                spawnParticles(325, 110, isCrit ? "#fbbf24" : "#38bdf8", 16, 1.2);
-                addFloatText(325, 70, `${isCrit ? "💥CRIT " : ""}-${dmg}`, isCrit ? "#fde047" : "#ffffff");
-                logText = `${isCrit ? "💥 급소 명중! " : "🏹 원거리 타격! "}적에게 ${dmg} 피해!`;
-                updateRpgDomState();
-                if (enemy.hp <= 0) handleVictory();
-                else triggerEnemyTurn(false);
+              x: anim.heroBaseX + 20, y: anim.heroBaseY - 4,
+              vx: 18, vy: -1,
+              emoji: "🏹", size: 24, color: "#34d399", life: 12,
+              onArrive: () => {
+                applyDamageToEnemy(dmg, isCrit, "#34d399");
+                runEnemyCounter(false);
               }
             });
+          } else if (hero.jobKey === "MAGE") {
+            // 마법사 일반공격: 비전 마법탄 발사
+            anim.weaponSwing = 10;
+            SFX.laser();
+            anim.projectiles.push({
+              x: anim.heroBaseX + 22, y: anim.heroBaseY - 8,
+              vx: 16, vy: 0,
+              emoji: "🔮", size: 24, color: "#c084fc", life: 13,
+              onArrive: () => {
+                applyDamageToEnemy(dmg, isCrit, "#c084fc");
+                runEnemyCounter(false);
+              }
+            });
+          } else {
+            // 전사 일반공격: 적 앞으로 돌진 후 강타 베기
+            anim.heroOffsetX = 165;
+            anim.weaponSwing = 10;
+            SFX.slash();
+            scheduleTimeout(() => {
+              applyDamageToEnemy(dmg, isCrit, "#fbbf24");
+              runEnemyCounter(false);
+            }, 140);
           }
         } else if (act === "SKILL") {
           if (hero.mp < hero.mpCost) {
             SFX.bad();
-            showToast("MP가 부족합니다! (방어 시 MP 회복)");
+            showToast("💧 MP가 부족합니다! [마법방패]로 MP를 회복하세요.");
             return;
           }
-          isAnimating = true;
+          isBusy = true;
           hero.mp -= hero.mpCost;
-          updateRpgDomState();
-          const dmg = Math.round(hero.atk * hero.skillMult);
-          SFX.magic();
+          syncRpgHud();
 
-          // 하늘에서 떨어지는 필살 투사체 연출
-          anim.projectiles.push({
-            x: 220, y: 10, tx: 325, ty: 110, vx: 6.5, vy: 6.2, r: 16,
-            color: hero.color,
-            onHit() {
+          const dmg = Math.round(hero.atk * hero.skillMult + Math.random() * 8);
+
+          if (hero.jobKey === "WARRIOR") {
+            // 전사 필살기: 점프 도약 대지 분쇄
+            SFX.star();
+            anim.heroOffsetX = 175;
+            anim.heroOffsetY = -45;
+            anim.weaponSwing = 12;
+            scheduleTimeout(() => {
+              anim.heroOffsetY = 5;
               SFX.boom();
-              enemy.hp = Math.max(0, enemy.hp - dmg);
-              anim.enemyFlash = 14;
-              anim.shake = 16;
-              spawnParticles(325, 110, hero.color, 30, 1.7);
-              spawnParticles(325, 110, "#fde047", 18, 1.3);
-              addFloatText(325, 65, `✨SKILL -${dmg}!`, "#fde047");
-              logText = `✨ [${hero.skillName}] 작렬! 적에게 ${dmg}의 폭발 피해!`;
-              updateRpgDomState();
-              if (enemy.hp <= 0) handleVictory();
-              else triggerEnemyTurn(false);
+              anim.screenFlash = 6;
+              anim.screenFlashColor = "#f59e0b";
+              addShockwave(anim.enemyBaseX, anim.enemyBaseY + 15, "#fbbf24", 110);
+              addSlashEffect(anim.enemyBaseX, anim.enemyBaseY, "#fde047", 1.5);
+              applyDamageToEnemy(dmg, true, "#fbbf24", "🔥 대지분쇄!!");
+              runEnemyCounter(false);
+            }, 220);
+          } else if (hero.jobKey === "MAGE") {
+            // 마법사 필살기: 하늘에서 거대 메테오 3연속 낙하
+            SFX.star();
+            anim.weaponSwing = 12;
+            for (let m = 0; m < 3; m++) {
+              scheduleTimeout(() => {
+                anim.projectiles.push({
+                  x: anim.enemyBaseX - 90 + m * 25,
+                  y: -20,
+                  vx: 5.5,
+                  vy: 11.5,
+                  emoji: "☄️",
+                  size: 34,
+                  color: "#f97316",
+                  life: 15,
+                  onArrive: (ix, iy) => {
+                    SFX.boom();
+                    anim.shake = 12;
+                    spawnParticles(ix, iy, "#f97316", 20, 4.5);
+                    addShockwave(ix, iy, "#ef4444", 75);
+                    if (m === 2) {
+                      anim.screenFlash = 7;
+                      anim.screenFlashColor = "#ef4444";
+                      applyDamageToEnemy(dmg, true, "#fb923c", "☄️ 메테오 폭발!!");
+                      runEnemyCounter(false);
+                    }
+                  }
+                });
+              }, m * 110);
             }
-          });
+          } else {
+            // 궁수 필살기: 폭풍 4연속 관통 화살
+            SFX.star();
+            for (let a = 0; a < 4; a++) {
+              scheduleTimeout(() => {
+                SFX.laser();
+                anim.heroOffsetX = -6;
+                anim.projectiles.push({
+                  x: anim.heroBaseX + 20,
+                  y: anim.heroBaseY - 18 + a * 10,
+                  vx: 21,
+                  vy: (Math.random() - 0.5) * 1.5,
+                  emoji: "⚡",
+                  size: 26,
+                  color: "#34d399",
+                  life: 10,
+                  onArrive: (ix, iy) => {
+                    addSlashEffect(ix, iy, "#34d399", 0.9);
+                    spawnParticles(ix, iy, "#fde047", 10, 3.5);
+                    if (a === 3) {
+                      anim.screenFlash = 5;
+                      anim.screenFlashColor = "#10b981";
+                      applyDamageToEnemy(dmg, true, "#34d399", "⚡ 폭풍연사!!");
+                      runEnemyCounter(false);
+                    }
+                  }
+                });
+              }, a * 85);
+            }
+          }
         } else if (act === "DEFEND") {
-          isAnimating = true;
+          isBusy = true;
           SFX.coin();
-          anim.shieldBubble = 26;
-          const healHp = Math.round(hero.maxHp * 0.22);
-          const healMp = 14;
+          const healHp = Math.round(hero.maxHp * 0.24);
+          const healMp = 16;
           hero.hp = Math.min(hero.maxHp, hero.hp + healHp);
           hero.mp = Math.min(hero.maxMp, hero.mp + healMp);
-          spawnParticles(95, 110, "#34d399", 14, 0.9);
-          addFloatText(95, 70, `+${healHp} HP`, "#34d399");
-          logText = `🛡️ 방어 태세! HP +${healHp}, MP +${healMp} 회복!`;
-          updateRpgDomState();
-          triggerEnemyTurn(true);
+
+          anim.shieldTimer = 48;
+          spawnParticles(anim.heroBaseX, anim.heroBaseY, "#34d399", 20, 2.8, -0.08);
+          addFloatingPopup(anim.heroBaseX, anim.heroBaseY - 38, `+${healHp} HP / +${healMp} MP`, "#34d399", false);
+          logText = `🛡️ 마법 방패 전개! 체력 +${healHp}, 마나 +${healMp} 회복!`;
+          syncRpgHud();
+          runEnemyCounter(true);
         }
       };
+
+      function applyDamageToEnemy(dmg, isCrit, color, skillLabel) {
+        enemy.hp = Math.max(0, enemy.hp - dmg);
+        anim.enemyOffsetX = 28;
+        anim.enemyFlash = 9;
+        anim.shake = isCrit ? 13 : 6;
+        if (isCrit) SFX.star();
+        else SFX.boom();
+
+        addSlashEffect(anim.enemyBaseX, anim.enemyBaseY, color, isCrit ? 1.35 : 1.0);
+        spawnParticles(anim.enemyBaseX, anim.enemyBaseY, color, isCrit ? 26 : 14, isCrit ? 4.8 : 3.2);
+        addFloatingPopup(
+          anim.enemyBaseX,
+          anim.enemyBaseY - 42,
+          (isCrit ? "💥CRIT! -" : "-") + dmg,
+          isCrit ? "#fde047" : "#ffffff",
+          isCrit
+        );
+
+        if (skillLabel) {
+          logText = `✨ [${skillLabel}] 적에게 ${dmg}의 치명적인 마법/스킬 피해!`;
+        } else {
+          logText = `${isCrit ? "💥 급소 치명타! " : "⚔️ 정면 베기! "}${enemy.name}에게 ${dmg} 피해!`;
+        }
+        syncRpgHud();
+      }
 
       window.rpgCamp = function(choice) {
         if (stateMode !== "CAMP") return;
         const upgCost = 35 + hero.weaponLv * 15;
         if (choice === "UPGRADE") {
-          if (hero.gold < upgCost) { SFX.bad(); showToast("골드가 부족합니다!"); return; }
-          SFX.star();
+          if (hero.gold < upgCost) { SFX.bad(); showToast("💰 골드가 부족합니다!"); return; }
+          SFX.anvil();
           hero.gold -= upgCost;
           hero.weaponLv++;
-          hero.atk += 6;
-          hero.maxHp += 10;
+          hero.atk += 7;
+          hero.maxHp += 12;
           hero.hp = Math.min(hero.maxHp, hero.hp + 15);
-          spawnParticles(95, 110, "#fbbf24", 22, 1.2);
-          addFloatText(95, 70, `⚔️ +${hero.weaponLv}강 성공!`, "#fde047");
-          logText = `🔨 무기 강화 성공! (+${hero.weaponLv}강 / 공격력 ${hero.atk})`;
-          updateRpgDomState();
+          addShockwave(anim.heroBaseX, anim.heroBaseY, "#fbbf24", 75);
+          spawnParticles(anim.heroBaseX, anim.heroBaseY, "#fde047", 24, 3.8);
+          addFloatingPopup(anim.heroBaseX, anim.heroBaseY - 38, `무기 +${hero.weaponLv}강! ATK+7`, "#fde047", true);
+          logText = `🔨 대장간 제련 성공! 무기가 [+${hero.weaponLv}강]으로 진화했습니다! (공격력 ${hero.atk})`;
+          syncRpgHud();
         } else if (choice === "POTION") {
-          if (hero.gold < 25) { SFX.bad(); showToast("골드가 부족합니다!"); return; }
+          if (hero.gold < 25) { SFX.bad(); showToast("💰 골드가 부족합니다!"); return; }
           SFX.good();
           hero.gold -= 25;
-          hero.hp = Math.min(hero.maxHp, hero.hp + Math.round(hero.maxHp * 0.5));
-          hero.mp = Math.min(hero.maxMp, hero.mp + Math.round(hero.maxMp * 0.5));
-          spawnParticles(95, 110, "#34d399", 18, 1.0);
-          addFloatText(95, 70, "🧪 HP/MP 회복!", "#34d399");
-          logText = `🧪 영약 섭취! HP와 MP가 50% 회복되었습니다.`;
-          updateRpgDomState();
+          const hGain = Math.round(hero.maxHp * 0.55);
+          const mGain = Math.round(hero.maxMp * 0.55);
+          hero.hp = Math.min(hero.maxHp, hero.hp + hGain);
+          hero.mp = Math.min(hero.maxMp, hero.mp + mGain);
+          spawnParticles(anim.heroBaseX, anim.heroBaseY, "#34d399", 22, 2.8, -0.08);
+          addFloatingPopup(anim.heroBaseX, anim.heroBaseY - 38, "HP·MP 55% 회복!", "#34d399", false);
+          logText = `🧪 성수를 마셔 체력과 마나가 55% 회복되었습니다!`;
+          syncRpgHud();
         } else if (choice === "NEXT") {
           SFX.click();
           floor++;
           enemy = spawnFloorEnemy(floor);
           stateMode = "BATTLE";
-          logText = `⬇️ 지하 ${floor}층 도착! [${enemy.name}]가 앞을 가로막습니다!`;
-          updateRpgDomState();
+          logText = `⬇️ 지하 ${floor}층 진입! ${enemy.isBoss ? "🚨 강력한 보스 " : ""}[${enemy.name}] 출현!`;
+          syncRpgHud();
         }
       };
-
-      function updateRpgDomState(extraHtml) {
-        const upgCost = 35 + hero.weaponLv * 15;
-        const enemyHpPct = Math.max(0, Math.round((enemy.hp / enemy.maxHp) * 100));
-        const heroHpPct = Math.max(0, Math.round((hero.hp / hero.maxHp) * 100));
-        const heroMpPct = Math.max(0, Math.round((hero.mp / hero.maxMp) * 100));
-
-        document.getElementById("rpgFloorVal").textContent = `지하 ${floor}층`;
-        document.getElementById("rpgScoreVal").textContent = `${totalScore.toLocaleString()}점`;
-        document.getElementById("rpgGoldVal").textContent = `💰 ${hero.gold}G`;
-
-        document.getElementById("rpgHeroLabel").innerHTML = `${hero.icon} ${playerNick} <span style="color:#fbbf24;">+${hero.weaponLv}강</span>`;
-        document.getElementById("rpgHeroHpTxt").textContent = `HP ${hero.hp}/${hero.maxHp}`;
-        document.getElementById("rpgHeroHpBar").style.width = `${heroHpPct}%`;
-        document.getElementById("rpgHeroMpTxt").textContent = `MP ${hero.mp}/${hero.maxMp}`;
-        document.getElementById("rpgHeroMpBar").style.width = `${heroMpPct}%`;
-
-        document.getElementById("rpgEnemyLabel").textContent = enemy.name;
-        document.getElementById("rpgEnemyHpTxt").textContent = `HP ${enemy.hp}/${enemy.maxHp}`;
-        document.getElementById("rpgEnemyHpBar").style.width = `${enemyHpPct}%`;
-
-        document.getElementById("rpgLogBox").innerHTML = logText;
-
-        const ctrlBox = document.getElementById("rpgCtrlBox");
-        if (stateMode === "BATTLE") {
-          const dis = isAnimating ? "disabled" : "";
-          ctrlBox.innerHTML = `
-            <div class="rpg-cmd-grid">
-              <button type="button" class="rpg-cmd-btn atk" ${dis} onclick="rpgAction('ATTACK')">⚔️ 일반 공격</button>
-              <button type="button" class="rpg-cmd-btn skl" ${dis} onclick="rpgAction('SKILL')">${hero.skillName}</button>
-              <button type="button" class="rpg-cmd-btn heal" ${dis} onclick="rpgAction('DEFEND')">🛡️ 방어/회복</button>
-            </div>
-          `;
-        } else if (stateMode === "CAMP") {
-          ctrlBox.innerHTML = `
-            <div class="rpg-cmd-grid">
-              <button type="button" class="rpg-cmd-btn skl" onclick="rpgCamp('UPGRADE')">🔨 무기강화<br/>(${upgCost}G)</button>
-              <button type="button" class="rpg-cmd-btn heal" onclick="rpgCamp('POTION')">🧪 물약회복<br/>(25G)</button>
-              <button type="button" class="rpg-cmd-btn atk" onclick="rpgCamp('NEXT')">⬇️ 다음 층<br/>(${floor + 1}층 이동)</button>
-            </div>
-          `;
-        } else {
-          ctrlBox.innerHTML = "";
-        }
-
-        if (extraHtml) {
-          document.getElementById("rpgResultArea").innerHTML = extraHtml;
-        }
-      }
-
-      function renderRpgUI() {
-        box.innerHTML = `
-          <div class="arena-title">⚔️ 미니 용사의 던전 RPG</div>
-          <div class="hud-strip">
-            <span>위치: <strong id="rpgFloorVal" style="color:#fbbf24;">지하 1층</strong></span>
-            <span>점수: <strong id="rpgScoreVal" style="color:#38bdf8;">0점</strong></span>
-            <span>보유 골드: <strong id="rpgGoldVal" style="color:#fde047;">💰 30G</strong></span>
-          </div>
-
-          <div class="rpg-stage-box">
-            <canvas id="rpgBattleCanvas" class="game-canvas" width="420" height="180"></canvas>
-
-            <div class="rpg-bars-row">
-              <div>
-                <div style="display:flex; justify-content:space-between;">
-                  <span id="rpgHeroLabel"></span>
-                  <span id="rpgHeroHpTxt" style="color:#34d399;"></span>
-                </div>
-                <div class="rpg-bar-track"><div id="rpgHeroHpBar" class="rpg-hero-hp"></div></div>
-                <div style="text-align:right; color:#60a5fa; margin-top:3px;" id="rpgHeroMpTxt"></div>
-                <div class="rpg-bar-track"><div id="rpgHeroMpBar" class="rpg-hero-mp"></div></div>
-              </div>
-
-              <div>
-                <div style="display:flex; justify-content:space-between;">
-                  <span id="rpgEnemyLabel" style="color:#fca5a5;"></span>
-                  <span id="rpgEnemyHpTxt" style="color:#f87171;"></span>
-                </div>
-                <div class="rpg-bar-track"><div id="rpgEnemyHpBar" class="rpg-hp-fill"></div></div>
-              </div>
-            </div>
-
-            <div id="rpgLogBox" class="rpg-log"></div>
-            <div id="rpgCtrlBox"></div>
-          </div>
-          <div id="rpgResultArea"></div>
-        `;
-        updateRpgDomState();
-      }
 
       renderSelect();
     }
 
-    // ==================== [고전·RPG 2] 전설의 검 강화하기 (신규 추가) ====================
-    function initSwordForgeGame() {
+    // ==================== [신규 게임] 전설의 검 강화하기 ====================
+    function initSwordEnhanceGame() {
       const box = document.getElementById("arenaContainer");
 
       const SWORD_TIERS = [
-        { name: "낡은 나무검", color: "#a16207", glow: "rgba(161, 98, 7, 0.3)", price: 100 },
-        { name: "청동 단검", color: "#d97706", glow: "rgba(217, 119, 6, 0.4)", price: 300 },
-        { name: "강철 롱소드", color: "#cbd5e1", glow: "rgba(203, 213, 225, 0.5)", price: 800 },
-        { name: "은빛 기사검", color: "#38bdf8", glow: "rgba(56, 189, 248, 0.6)", price: 2000 },
-        { name: "화염의 마검", color: "#f97316", glow: "rgba(249, 115, 22, 0.7)", price: 5000 },
-        { name: "번개 제왕검", color: "#fde047", glow: "rgba(253, 224, 71, 0.8)", price: 12000 },
-        { name: "드래곤 슬레이어", color: "#f43f5e", glow: "rgba(244, 63, 94, 0.85)", price: 30000 },
-        { name: "태초의 신화 성검", color: "#c084fc", glow: "rgba(192, 132, 252, 0.95)", price: 80000 }
+        { lv: 0,  name: "부러진 나뭇가지",   color: "#94a3b8", bladeW: 8,  bladeL: 58, succ: 100, keep: 0,  down: 0,  brk: 0,  cost: 30,    sell: 0 },
+        { lv: 1,  name: "녹슨 수련용 단검",  color: "#cbd5e1", bladeW: 10, bladeL: 64, succ: 95,  keep: 5,  down: 0,  brk: 0,  cost: 50,    sell: 80 },
+        { lv: 2,  name: "단단한 강철 검",    color: "#e2e8f0", bladeW: 11, bladeL: 70, succ: 90,  keep: 10, down: 0,  brk: 0,  cost: 80,    sell: 180 },
+        { lv: 3,  name: "정예 기사의 장검",  color: "#60a5fa", bladeW: 12, bladeL: 76, succ: 85,  keep: 15, down: 0,  brk: 0,  cost: 120,   sell: 350 },
+        { lv: 4,  name: "백은의 레이피어",   color: "#38bdf8", bladeW: 10, bladeL: 84, succ: 78,  keep: 22, down: 0,  brk: 0,  cost: 180,   sell: 620 },
+        { lv: 5,  name: "붉은 화염의 대검",  color: "#f97316", bladeW: 15, bladeL: 88, succ: 70,  keep: 20, down: 10, brk: 0,  cost: 260,   sell: 1100 },
+        { lv: 6,  name: "혹한의 서리검",     color: "#22d3ee", bladeW: 14, bladeL: 92, succ: 62,  keep: 23, down: 15, brk: 0,  cost: 380,   sell: 1850 },
+        { lv: 7,  name: "뇌전 크림슨 블레이드", color: "#a855f7", bladeW: 15, bladeL: 96, succ: 55, keep: 25, down: 15, brk: 5, cost: 550,   sell: 3100 },
+        { lv: 8,  name: "고대 룬 마검",      color: "#c084fc", bladeW: 16, bladeL: 100, succ: 48, keep: 25, down: 19, brk: 8,  cost: 800,   sell: 5200 },
+        { lv: 9,  name: "심연의 다크소드",   color: "#f43f5e", bladeW: 17, bladeL: 104, succ: 42, keep: 25, down: 21, brk: 12, cost: 1150,  sell: 8800 },
+        { lv: 10, name: "황금빛 엑스칼리버", color: "#fbbf24", bladeW: 18, bladeL: 110, succ: 36, keep: 26, down: 23, brk: 15, cost: 1600,  sell: 15000 },
+        { lv: 11, name: "용살자의 드래곤소드", color: "#ef4444", bladeW: 20, bladeL: 114, succ: 32, keep: 26, down: 24, brk: 18, cost: 2200, sell: 25000 },
+        { lv: 12, name: "천공의 아스트랄 검", color: "#34d399", bladeW: 19, bladeL: 118, succ: 28, keep: 27, down: 23, brk: 22, cost: 3000, sell: 42000 },
+        { lv: 13, name: "마왕 토벌자의 성검", color: "#fde047", bladeW: 21, bladeL: 122, succ: 24, keep: 28, down: 23, brk: 25, cost: 4200, sell: 70000 },
+        { lv: 14, name: "불멸의 피닉스 신검", color: "#fb7185", bladeW: 22, bladeL: 125, succ: 20, keep: 28, down: 24, brk: 28, cost: 5800, sell: 115000 },
+        { lv: 15, name: "차원을 가르는 허공검", color: "#818cf8", bladeW: 22, bladeL: 128, succ: 17, keep: 28, down: 23, brk: 32, cost: 8000, sell: 190000 },
+        { lv: 16, name: "별을 삼킨 성운검",   color: "#e879f9", bladeW: 23, bladeL: 130, succ: 14, keep: 28, down: 23, brk: 35, cost: 11000, sell: 310000 },
+        { lv: 17, name: "신들의 황혼 라그나로크", color: "#facc15", bladeW: 24, bladeL: 133, succ: 12, keep: 28, down: 22, brk: 38, cost: 15000, sell: 500000 },
+        { lv: 18, name: "우주 지배자의 초월검", color: "#2dd4bf", bladeW: 25, bladeL: 136, succ: 10, keep: 28, down: 20, brk: 42, cost: 20000, sell: 820000 },
+        { lv: 19, name: "무한 영겁의 절대검", color: "#f472b6", bladeW: 26, bladeL: 138, succ: 8,  keep: 27, down: 20, brk: 45, cost: 28000, sell: 1350000 },
+        { lv: 20, name: "👑 창세신의 태초검 (MAX)", color: "#ffffff", bladeW: 28, bladeL: 142, succ: 0, keep: 100, down: 0, brk: 0, cost: 0, sell: 3000000 }
       ];
 
-      let level = 0;
-      let maxReached = 0;
+      let curLv = 0;
+      let bestLvSession = 0;
       let gold = 1500;
-      let isForging = false;
-      let gameOver = false;
+      let protectScrolls = 1; // 시작 시 파괴방지권 1장 지급
+      let forging = false;
+      let statusMsg = "🔨 대장간에 오신 것을 환영합니다! 검을 강화해 전설의 +20강에 도전하세요!";
 
-      // 대장간 캔버스 연출 상태
-      let tick = 0;
-      let hammerAngle = -0.6;
-      let shakeTime = 0;
-      let flashColor = null;
-      let flashAlpha = 0;
-      let sparks = [];
+      // 캔버스 애니메이션 변수
+      const fx = {
+        tick: 0,
+        hammerAngle: 0,
+        hammerActive: 0,
+        shake: 0,
+        flash: 0,
+        flashColor: "#ffffff",
+        sparks: [],
+        rings: [],
+        popups: []
+      };
 
-      function getRates(lv) {
-        const succ = Math.max(18, 96 - lv * 5.2);
-        const brk = lv < 5 ? 0 : Math.min(42, (lv - 4) * 3.8);
-        const fail = Math.max(0, 100 - succ - brk);
-        const cost = 100 + lv * 80;
-        const sellVal = Math.round(120 * Math.pow(1.48, lv));
-        return {
-          succ: Number(succ.toFixed(1)),
-          fail: Number(fail.toFixed(1)),
-          brk: Number(brk.toFixed(1)),
-          cost,
-          sellVal
-        };
-      }
+      submitScore("sword_enhance", 0);
 
-      function getTier(lv) {
-        const idx = Math.min(SWORD_TIERS.length - 1, Math.floor(lv / 2));
-        return SWORD_TIERS[idx];
-      }
+      box.innerHTML = `
+        <div class="arena-title">🗡️ 전설의 검 강화하기</div>
+        <div class="arena-rule">+5강부터 하락 위험, +7강부터 파괴 위험! 광산 채굴과 검 판매로 자금을 불려 최고 강화 기록을 세우세요!</div>
+        <div class="hud-strip">
+          <span>보유 골드: <strong id="seGold" style="color:#fde047; font-size:14px;">1,500G</strong></span>
+          <span>이번 최고: <strong id="seBest" style="color:#38bdf8;">+0강</strong></span>
+          <span>🛡️ 방지권: <strong id="seProt" style="color:#34d399;">1개</strong></span>
+        </div>
 
-      function spawnSparks(color, count, speed) {
+        <canvas id="forgeCanvas" class="game-canvas" width="430" height="235"></canvas>
+
+        <div class="forge-info-panel">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span id="seSwordTitle" style="font-size:15px; font-weight:900; color:#fbbf24;">[+0] 부러진 나뭇가지</span>
+            <span id="seSellVal" style="font-size:12px; font-weight:800; color:#a5b4fc;">판매가: 0G</span>
+          </div>
+          <div class="prob-bar-row" id="seProbRow"></div>
+          <div id="seLogTxt" style="margin-top:8px; padding-top:7px; border-top:1px dashed #334155; color:#e2e8f0; font-weight:700;">
+            ${statusMsg}
+          </div>
+        </div>
+
+        <div class="forge-btn-grid">
+          <button type="button" id="btnDoEnhance" class="btn-enhance-main">🔨 강화하기 (비용 30G)</button>
+          <button type="button" id="btnMineGold" class="btn-sub-forge work">⛏️ 광산 채굴 (+120G)</button>
+          <button type="button" id="btnBuyProt" class="btn-sub-forge protect">🛡️ 파괴방지권 구매 (700G)</button>
+          <button type="button" id="btnSellSword" class="btn-sub-forge sell">💰 현재 검 판매하고 자금 회수 (+0G)</button>
+        </div>
+
+        <div id="seShareBox"></div>
+      `;
+
+      function addForgeSparks(x, y, color, count, spd = 5) {
         for (let i = 0; i < count; i++) {
           const a = Math.random() * Math.PI * 2;
-          const s = (1.5 + Math.random() * 5) * (speed || 1);
-          sparks.push({
-            x: 210, y: 118,
-            vx: Math.cos(a) * s,
-            vy: Math.sin(a) * s - 2,
-            r: 2 + Math.random() * 3,
+          const v = 1.2 + Math.random() * spd;
+          fx.sparks.push({
+            x, y,
+            vx: Math.cos(a) * v,
+            vy: Math.sin(a) * v - 1.8,
+            r: 2 + Math.random() * 3.2,
             color,
-            life: 26 + Math.floor(Math.random() * 14)
+            life: 24 + Math.floor(Math.random() * 14),
+            maxLife: 38
           });
         }
       }
 
-      box.innerHTML = `
-        <div class="arena-title">🗡️ 전설의 검 강화하기</div>
-        <div class="arena-rule">골드를 사용해 검을 강화하세요! (+5강 이상부터 파괴 위험, 언제든 판매해 기록 확정 가능)</div>
-        <div class="hud-strip">
-          <span>현재 등급: <strong id="sfLevelTxt" style="color:#fbbf24; font-size:15px;">+0강</strong></span>
-          <span>최고 달성: <strong id="sfMaxTxt" style="color:#38bdf8;">+0강</strong></span>
-          <span>보유 골드: <strong id="sfGoldTxt" style="color:#fde047;">💰 1,500G</strong></span>
-        </div>
-        <canvas id="forgeCanvas" class="game-canvas" width="420" height="210"></canvas>
-        <div class="sword-stat-box" id="sfControlArea">
-          <div style="font-weight:900; font-size:15px; color:#f8fafc; margin-bottom:8px;" id="sfSwordName">🗡️ +0강 낡은 나무검</div>
-          <div class="sword-prob-grid">
-            <div class="prob-pill" style="color:#34d399;">성공: <span id="sfSucc">96.0%</span></div>
-            <div class="prob-pill" style="color:#94a3b8;">유지/하락: <span id="sfFail">4.0%</span></div>
-            <div class="prob-pill" style="color:#f87171;">파괴: <span id="sfBrk">0.0%</span></div>
-          </div>
-          <div class="sword-btn-row">
-            <button type="button" id="sfEnhanceBtn" class="big-action-btn" style="padding:14px; font-size:15px;">
-              🔨 강화하기 (-100G)
-            </button>
-            <button type="button" id="sfSellBtn" class="big-action-btn ready" style="padding:14px; font-size:13.5px;">
-              💰 판매 확정<br/>(+120G)
-            </button>
-          </div>
-        </div>
-        <div id="sfResult"></div>
-      `;
+      function addForgePopup(text, color) {
+        fx.popups.push({ x: 215, y: 85, text, color, life: 48 });
+      }
 
-      function updateForgeUI() {
-        const r = getRates(level);
-        const tier = getTier(level);
-        document.getElementById("sfLevelTxt").textContent = `+${level}강`;
-        document.getElementById("sfMaxTxt").textContent = `+${maxReached}강`;
-        document.getElementById("sfGoldTxt").textContent = `💰 ${gold.toLocaleString()}G`;
-        document.getElementById("sfSwordName").textContent = `🗡️ +${level}강 ${tier.name}`;
-        document.getElementById("sfSwordName").style.color = tier.color;
+      function syncForgeUI() {
+        const tier = SWORD_TIERS[curLv];
+        document.getElementById("seGold").textContent = gold.toLocaleString() + "G";
+        document.getElementById("seBest").textContent = "+" + bestLvSession + "강";
+        document.getElementById("seProt").textContent = protectScrolls + "개";
 
-        document.getElementById("sfSucc").textContent = `${r.succ}%`;
-        document.getElementById("sfFail").textContent = `${r.fail}%`;
-        document.getElementById("sfBrk").textContent = `${r.brk}%`;
+        const titleEl = document.getElementById("seSwordTitle");
+        titleEl.textContent = `[+${tier.lv}] ${tier.name}`;
+        titleEl.style.color = tier.lv >= 10 ? "#fde047" : tier.color;
 
-        const enhBtn = document.getElementById("sfEnhanceBtn");
-        const sellBtn = document.getElementById("sfSellBtn");
-        if (enhBtn && sellBtn) {
-          enhBtn.disabled = isForging || gameOver;
-          sellBtn.disabled = isForging || gameOver;
-          enhBtn.innerHTML = `🔨 강화하기 (-${r.cost.toLocaleString()}G)`;
-          sellBtn.innerHTML = `💰 판매 확정<br/>(+${r.sellVal.toLocaleString()}G)`;
+        document.getElementById("seSellVal").textContent = `판매가: ${tier.sell.toLocaleString()}G`;
+        document.getElementById("seLogTxt").innerHTML = statusMsg;
+
+        const probRow = document.getElementById("seProbRow");
+        if (curLv >= 20) {
+          probRow.innerHTML = `<div class="prob-chip" style="color:#fde047;">🌟 전설의 최종 단계(+20강) 도달 완료!</div>`;
+        } else {
+          probRow.innerHTML = `
+            <div class="prob-chip" style="color:#34d399;">성공 ${tier.succ}%</div>
+            <div class="prob-chip" style="color:#94a3b8;">유지 ${tier.keep}%</div>
+            <div class="prob-chip" style="color:#fb923c;">하락 ${tier.down}%</div>
+            <div class="prob-chip" style="color:#f87171;">파괴 ${tier.brk}%</div>
+          `;
+        }
+
+        const btnEnh = document.getElementById("btnDoEnhance");
+        if (curLv >= 20) {
+          btnEnh.textContent = "👑 최대 강화 달성 완료!";
+          btnEnh.disabled = true;
+        } else {
+          btnEnh.textContent = forging ? "🔨 망치질 중..." : `🔨 +${curLv + 1}강 강화 도전 (비용 ${tier.cost.toLocaleString()}G)`;
+          btnEnh.disabled = forging;
+        }
+
+        const mineReward = 120 + bestLvSession * 25;
+        document.getElementById("btnMineGold").textContent = `⛏️ 광산 채굴 (+${mineReward}G)`;
+
+        const sellBtn = document.getElementById("btnSellSword");
+        sellBtn.textContent = curLv > 0
+          ? `💰 현재 검 판매하고 자금 확보 (+${tier.sell.toLocaleString()}G)`
+          : `💰 검 판매 (+1강 이상부터 판매 가능)`;
+
+        // +7강 이상 달성 시 자랑하기 배너 상시 제공
+        if (bestLvSession >= 7) {
+          const bestTier = SWORD_TIERS[bestLvSession];
+          const grade = bestLvSession >= 15
+            ? "👑 신의 손! 대장간의 지배자!"
+            : (bestLvSession >= 11 ? "🔥 강심장 강화 장인!" : "⚔️ 숙련된 명공 대장장이!");
+          const shareMsg = `🗡️ [전설의 검 강화하기] ${playerNick} 최고 달성: +${bestLvSession}강 [${bestTier.name}] (${grade}) — 몇 강까지 띄울 수 있나?`;
+          document.getElementById("seShareBox").innerHTML = renderResultBox(
+            "sword_enhance",
+            grade,
+            `최고 달성 기록: +${bestLvSession}강 (${bestTier.name})`,
+            shareMsg
+          );
         }
       }
 
-      function finishForgeSession(reasonTitle) {
-        gameOver = true;
-        document.getElementById("sfControlArea").style.display = "none";
-        submitScore("sword_forge", maxReached);
-        const tier = getTier(maxReached);
-        const grade = maxReached >= 14
-          ? `👑 전설의 대장장이! (+${maxReached}강 ${tier.name})`
-          : (maxReached >= 8 ? `🔥 강철의 장인! (+${maxReached}강 달성)` : `🗡️ 견습 대장장이 (+${maxReached}강 기록)`);
-        const shareMsg = `🗡️ [전설의 검 강화하기] ${playerNick} 최고 기록: +${maxReached}강 ${tier.name} (${reasonTitle} / ${grade}) — 몇 강까지 띄울 수 있나?`;
-        document.getElementById("sfResult").innerHTML = renderResultBox(
-          "sword_forge",
-          grade,
-          `최고 강화 기록: +${maxReached}강 (${tier.name})`,
-          shareMsg
-        );
-      }
-
-      document.getElementById("sfEnhanceBtn").addEventListener("click", () => {
-        if (isForging || gameOver) return;
-        const r = getRates(level);
-        if (gold < r.cost) {
+      // 강화 실행
+      document.getElementById("btnDoEnhance").addEventListener("click", () => {
+        if (forging || curLv >= 20) return;
+        const tier = SWORD_TIERS[curLv];
+        if (gold < tier.cost) {
           SFX.bad();
-          showToast("골드가 부족합니다! 현재 검을 판매해 기록을 확정하세요.");
+          showToast("💰 강화 비용이 부족합니다! 광산 채굴이나 검 판매를 이용하세요.");
           return;
         }
 
-        gold -= r.cost;
-        isForging = true;
-        updateForgeUI();
-
-        // 망치 내려치기 애니메이션 2회
+        gold -= tier.cost;
+        forging = true;
+        fx.hammerActive = 22;
         SFX.anvil();
-        hammerAngle = 0.35;
-        spawnSparks("#fbbf24", 14, 0.9);
-        setTimeout(() => {
-          hammerAngle = -0.7;
-          setTimeout(() => {
-            SFX.anvil();
-            hammerAngle = 0.4;
-            spawnSparks("#fde047", 18, 1.1);
+        addForgeSparks(215, 145, "#fbbf24", 16, 4);
+        syncForgeUI();
 
-            const roll = Math.random() * 100;
-            isForging = false;
-            hammerAngle = -0.6;
+        const tid = setTimeout(() => {
+          forging = false;
+          const roll = Math.random() * 100;
 
-            // 1. 강화 성공
-            if (roll < r.succ) {
-              SFX.star();
-              level++;
-              if (level > maxReached) maxReached = level;
-              flashColor = "#fbbf24";
-              flashAlpha = 0.45;
-              spawnSparks("#fde047", 35, 1.5);
-              showToast(`✨ 강화 성공! [+${level}강 ${getTier(level).name}] 달성!`);
-              updateForgeUI();
+          if (roll < tier.succ) {
+            // 강화 성공
+            curLv++;
+            if (curLv > bestLvSession) {
+              bestLvSession = curLv;
+              submitScore("sword_enhance", bestLvSession);
             }
-            // 2. 강화 실패 (유지 또는 1단계 하락)
-            else if (roll < r.succ + r.fail) {
-              SFX.bad();
-              flashColor = "#64748b";
-              flashAlpha = 0.35;
-              if (level >= 6 && Math.random() < 0.5) {
-                level--;
-                showToast(`💨 강화 실패... 1단계 하락 (+${level}강)`);
-              } else {
-                showToast(`💨 강화 실패... 등급은 유지되었습니다 (+${level}강)`);
-              }
-              updateForgeUI();
-            }
-            // 3. 검 파괴!
-            else {
+            if (curLv >= 10) SFX.clear();
+            else SFX.star();
+
+            fx.shake = curLv >= 10 ? 14 : 7;
+            fx.flash = 8;
+            fx.flashColor = "#fde047";
+            fx.rings.push({ x: 215, y: 125, r: 10, maxR: 135, color: "#fde047", alpha: 1 });
+            addForgeSparks(215, 125, "#fde047", 36, 6.5);
+            addForgePopup(`✨ +${curLv}강 강화 성공!!`, "#fde047");
+            statusMsg = `🎉 대성공! <strong>[+${curLv} ${SWORD_TIERS[curLv].name}]</strong> 탄생!`;
+          } else if (roll < tier.succ + tier.keep) {
+            // 단계 유지
+            SFX.click();
+            fx.shake = 4;
+            addForgeSparks(215, 130, "#94a3b8", 12, 3);
+            addForgePopup(`💨 강화 실패 (단계 유지)`, "#cbd5e1");
+            statusMsg = `😮‍💨 아슬아슬하게 미끄러졌지만 <strong>+${curLv}강</strong>이 유지되었습니다.`;
+          } else if (roll < tier.succ + tier.keep + tier.down) {
+            // 1단계 하락
+            SFX.bad();
+            curLv = Math.max(0, curLv - 1);
+            fx.shake = 8;
+            addForgeSparks(215, 130, "#fb923c", 18, 4);
+            addForgePopup(`📉 강화 실패 (-1강 하락)`, "#fb923c");
+            statusMsg = `😢 충격으로 날이 무뎌져 <strong>+${curLv}강</strong>으로 하락했습니다.`;
+          } else {
+            // 파괴 판정
+            if (protectScrolls > 0) {
+              protectScrolls--;
+              SFX.shieldBreak();
+              fx.shake = 10;
+              fx.flash = 6;
+              fx.flashColor = "#38bdf8";
+              fx.rings.push({ x: 215, y: 125, r: 10, maxR: 110, color: "#38bdf8", alpha: 1 });
+              addForgeSparks(215, 125, "#38bdf8", 28, 5);
+              addForgePopup(`🛡️ 파괴방지권 발동! 검 보호됨!`, "#38bdf8");
+              statusMsg = `🛡️ <strong>파괴 위기!</strong> 파괴방지권이 대신 불타며 <strong>+${curLv}강</strong> 검을 지켰습니다!`;
+            } else {
               SFX.boom();
-              shakeTime = 18;
-              flashColor = "#ef4444";
-              flashAlpha = 0.6;
-              spawnSparks("#ef4444", 40, 1.8);
-              spawnSparks("#94a3b8", 25, 1.4);
-              showToast(`💥 콰광!! +${level}강 검이 산산조각 파괴되었습니다!`);
-              level = 0;
-              updateForgeUI();
-              finishForgeSession("검 파괴 종료");
+              const brokenLv = curLv;
+              const compensation = Math.round(tier.cost * 0.4);
+              gold += compensation;
+              curLv = 0;
+              fx.shake = 18;
+              fx.flash = 10;
+              fx.flashColor = "#ef4444";
+              addForgeSparks(215, 125, "#ef4444", 42, 7);
+              addForgeSparks(215, 125, "#94a3b8", 20, 5);
+              addForgePopup(`💥 쨍그랑!! 검 파괴됨...`, "#f87171");
+              statusMsg = `💥 아앗! <strong>+${brokenLv}강</strong> 검이 산산조각 났습니다... (고철 회수 +${compensation}G)`;
             }
-          }, 220);
-        }, 200);
+          }
+          syncForgeUI();
+        }, 310);
+        activeTimers.push(tid);
       });
 
-      document.getElementById("sfSellBtn").addEventListener("click", () => {
-        if (isForging || gameOver) return;
-        const r = getRates(level);
+      // 광산 채굴 알바
+      document.getElementById("btnMineGold").addEventListener("click", () => {
+        if (forging) return;
+        SFX.coin();
+        const mineReward = 120 + bestLvSession * 25;
+        gold += mineReward;
+        addForgeSparks(90, 185, "#fde047", 10, 3);
+        addForgePopup(`⛏️ +${mineReward}G 채굴!`, "#34d399");
+        syncForgeUI();
+      });
+
+      // 파괴방지권 구매
+      document.getElementById("btnBuyProt").addEventListener("click", () => {
+        if (forging) return;
+        if (gold < 700) {
+          SFX.bad();
+          showToast("💰 700G가 필요합니다!");
+          return;
+        }
+        SFX.good();
+        gold -= 700;
+        protectScrolls++;
+        addForgePopup(`🛡️ 파괴방지권 +1 획득!`, "#60a5fa");
+        showToast("🛡️ 파괴방지권을 구매했습니다!");
+        syncForgeUI();
+      });
+
+      // 검 판매
+      document.getElementById("btnSellSword").addEventListener("click", () => {
+        if (forging) return;
+        if (curLv === 0) {
+          showToast("+1강 이상부터 판매할 수 있습니다!");
+          return;
+        }
+        const tier = SWORD_TIERS[curLv];
         SFX.clear();
-        gold += r.sellVal;
-        showToast(`💰 +${level}강 검을 ${r.sellVal.toLocaleString()}G에 판매했습니다!`);
-        finishForgeSession(`${r.sellVal.toLocaleString()}G 판매 성공`);
+        gold += tier.sell;
+        addForgeSparks(215, 125, "#fde047", 28, 5);
+        addForgePopup(`💰 +${tier.sell.toLocaleString()}G 판매 완료!`, "#fde047");
+        statusMsg = `💰 <strong>[+${curLv} ${tier.name}]</strong>을 판매해 <strong>${tier.sell.toLocaleString()}G</strong>를 벌었습니다! 새 검으로 더 높은 단계에 도전하세요!`;
+        curLv = 0;
+        syncForgeUI();
       });
 
-      // 대장간 캔버스 렌더링 루프
-      function forgeLoop() {
-        const canvas = document.getElementById("forgeCanvas");
-        if (!canvas) return;
-        const ctx = canvas.getContext("2d");
-        tick++;
+      // 대장간 캔버스 루프
+      const canvas = document.getElementById("forgeCanvas");
+      const ctx = canvas.getContext("2d");
+
+      function drawForge() {
+        if (activeGameId !== "sword_enhance") return;
+        fx.tick++;
 
         ctx.save();
-        if (shakeTime > 0) {
-          shakeTime--;
+        if (fx.shake > 0) {
+          fx.shake--;
           ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
         }
 
-        // 대장간 배경
-        const bg = ctx.createRadialGradient(210, 110, 20, 210, 110, 220);
-        bg.addColorStop(0, "#1e1b4b");
-        bg.addColorStop(1, "#070b14");
+        // 대장간 배경 그라데이션 & 화로 불빛
+        const bg = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        bg.addColorStop(0, "#090d16");
+        bg.addColorStop(0.65, "#1c1917");
+        bg.addColorStop(1, "#29150e");
         ctx.fillStyle = bg;
         ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-        // 모루(Anvil) 그리기
+        const hearthGlow = ctx.createRadialGradient(215, 220, 10, 215, 220, 165);
+        hearthGlow.addColorStop(0, "rgba(234, 88, 12, 0.32)");
+        hearthGlow.addColorStop(1, "rgba(234, 88, 12, 0)");
+        ctx.fillStyle = hearthGlow;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // 모루(Anvil) 받침대 그리기
         ctx.fillStyle = "#334155";
-        ctx.fillRect(150, 152, 120, 26);
+        ctx.fillRect(165, 185, 100, 18);
         ctx.fillStyle = "#475569";
         ctx.beginPath();
-        ctx.moveTo(135, 136);
-        ctx.lineTo(285, 136);
-        ctx.lineTo(265, 154);
-        ctx.lineTo(155, 154);
+        ctx.moveTo(150, 172);
+        ctx.lineTo(280, 172);
+        ctx.lineTo(260, 186);
+        ctx.lineTo(170, 186);
         ctx.closePath();
         ctx.fill();
 
-        // 검 렌더링 (부유 애니메이션 + 강화 등급별 아우라)
-        const tier = getTier(level);
-        const floatY = Math.sin(tick * 0.08) * 5;
+        // 현재 검의 오라 및 본체 렌더링
+        const tier = SWORD_TIERS[curLv];
+        const floatY = Math.sin(fx.tick * 0.08) * 5;
+        const sx = 215;
+        const sy = 122 + floatY;
 
+        // 고강화 오라 광원
+        if (curLv >= 3) {
+          const auraR = 36 + curLv * 2.8 + Math.sin(fx.tick * 0.15) * 4;
+          const aura = ctx.createRadialGradient(sx, sy, 5, sx, sy, auraR);
+          aura.addColorStop(0, tier.color + "66");
+          aura.addColorStop(0.6, tier.color + "22");
+          aura.addColorStop(1, "rgba(0,0,0,0)");
+          ctx.fillStyle = aura;
+          ctx.beginPath();
+          ctx.arc(sx, sy, auraR, 0, Math.PI * 2);
+          ctx.fill();
+
+          // +10강 이상 회전 마법진 링
+          if (curLv >= 10) {
+            ctx.save();
+            ctx.translate(sx, sy);
+            ctx.rotate(fx.tick * 0.03);
+            ctx.strokeStyle = tier.color;
+            ctx.lineWidth = 1.5;
+            ctx.setLineDash([8, 6]);
+            ctx.beginPath();
+            ctx.arc(0, 0, 56, 0, Math.PI * 2);
+            ctx.stroke();
+            ctx.setLineDash([]);
+            ctx.restore();
+          }
+        }
+
+        // 검 직접 벡터 드로잉 (단계가 오를수록 길고 화려해짐)
         ctx.save();
-        ctx.translate(210, 88 + floatY);
-        ctx.rotate(-Math.PI / 4);
+        ctx.translate(sx, sy + 28);
+        ctx.rotate(-Math.PI * 0.25 + Math.sin(fx.tick * 0.05) * 0.04);
 
-        // 아우라 광원
-        ctx.shadowColor = tier.glow;
-        ctx.shadowBlur = 14 + level * 2.5;
+        const bw = tier.bladeW;
+        const bl = tier.bladeL;
 
-        // 검날
-        ctx.fillStyle = tier.color;
-        ctx.beginPath();
-        ctx.moveTo(-6, 18);
-        ctx.lineTo(-6, -48 - Math.min(18, level * 1.2));
-        ctx.lineTo(0, -62 - Math.min(18, level * 1.2));
-        ctx.lineTo(6, -48 - Math.min(18, level * 1.2));
-        ctx.lineTo(6, 18);
-        ctx.closePath();
-        ctx.fill();
+        if (curLv === 0) {
+          // +0 부러진 나뭇가지
+          ctx.strokeStyle = "#a16207";
+          ctx.lineWidth = 7;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(0, 15);
+          ctx.lineTo(0, -45);
+          ctx.lineTo(10, -32);
+          ctx.stroke();
+        } else {
+          // 검신 광선 효과
+          if (curLv >= 5) {
+            ctx.shadowColor = tier.color;
+            ctx.shadowBlur = 16;
+          }
 
-        // 검날 중앙 하이라이트
-        ctx.fillStyle = "rgba(255,255,255,0.65)";
-        ctx.fillRect(-1.5, -45, 3, 60);
+          // 칼날
+          const bladeGrad = ctx.createLinearGradient(-bw / 2, 0, bw / 2, -bl);
+          bladeGrad.addColorStop(0, "#f8fafc");
+          bladeGrad.addColorStop(0.5, tier.color);
+          bladeGrad.addColorStop(1, "#ffffff");
+          ctx.fillStyle = bladeGrad;
+          ctx.beginPath();
+          ctx.moveTo(-bw / 2, 0);
+          ctx.lineTo(-bw * 0.62, -bl + 20);
+          ctx.lineTo(0, -bl);
+          ctx.lineTo(bw * 0.62, -bl + 20);
+          ctx.lineTo(bw / 2, 0);
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowBlur = 0;
 
-        // 코등이 & 손잡이
-        ctx.fillStyle = "#fbbf24";
-        ctx.fillRect(-16, 16, 32, 6);
-        ctx.fillStyle = "#78350f";
-        ctx.fillRect(-4, 22, 8, 18);
-        ctx.fillStyle = "#fbbf24";
-        ctx.beginPath();
-        ctx.arc(0, 42, 5, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.shadowBlur = 0;
+          // 칼날 중심 능선
+          ctx.strokeStyle = "rgba(255,255,255,0.75)";
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(0, -4);
+          ctx.lineTo(0, -bl + 6);
+          ctx.stroke();
 
+          // 코등이(Crossguard)
+          const guardW = bw * 1.9 + Math.min(18, curLv * 0.9);
+          ctx.fillStyle = curLv >= 10 ? "#fbbf24" : "#94a3b8";
+          ctx.beginPath();
+          ctx.roundRect(-guardW / 2, -3, guardW, 8, 4);
+          ctx.fill();
+
+          // 보석 코어 (+7강 이상)
+          if (curLv >= 7) {
+            ctx.fillStyle = tier.color;
+            ctx.beginPath();
+            ctx.arc(0, 1, 4.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+
+          // 손잡이(Grip & Pommel)
+          ctx.fillStyle = "#78350f";
+          ctx.fillRect(-4, 5, 8, 20);
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.arc(0, 27, 6, 0, Math.PI * 2);
+          ctx.fill();
+        }
         ctx.restore();
 
-        // 대장장이 망치
-        ctx.save();
-        ctx.translate(295, 95);
-        ctx.rotate(hammerAngle);
-        ctx.fillStyle = "#92400e";
-        ctx.fillRect(-4, -45, 8, 55);
-        ctx.fillStyle = "#94a3b8";
-        ctx.fillRect(-18, -56, 36, 18);
-        ctx.restore();
+        // 망치 타격 애니메이션
+        if (fx.hammerActive > 0) {
+          fx.hammerActive--;
+          ctx.save();
+          ctx.translate(285, 120);
+          const swing = Math.sin((22 - fx.hammerActive) * 0.45) * 0.85;
+          ctx.rotate(-0.5 - swing);
+          ctx.font = "46px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText("🔨", 0, 0);
+          ctx.restore();
+        }
 
-        // 불꽃 파티클
-        for (let i = sparks.length - 1; i >= 0; i--) {
-          const sp = sparks[i];
+        // 충격파 링
+        for (let r = fx.rings.length - 1; r >= 0; r--) {
+          const rg = fx.rings[r];
+          rg.r += (rg.maxR - rg.r) * 0.18;
+          rg.alpha -= 0.05;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, rg.alpha);
+          ctx.strokeStyle = rg.color;
+          ctx.lineWidth = 3.5;
+          ctx.beginPath();
+          ctx.arc(rg.x, rg.y, rg.r, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+          if (rg.alpha <= 0) fx.rings.splice(r, 1);
+        }
+
+        // 불꽃 스파크 파티클
+        for (let i = fx.sparks.length - 1; i >= 0; i--) {
+          const sp = fx.sparks[i];
           sp.x += sp.vx;
           sp.y += sp.vy;
-          sp.vy += 0.25;
+          sp.vy += 0.16;
           sp.life--;
+          ctx.globalAlpha = Math.max(0, sp.life / sp.maxLife);
           ctx.fillStyle = sp.color;
           ctx.beginPath();
           ctx.arc(sp.x, sp.y, sp.r, 0, Math.PI * 2);
           ctx.fill();
-          if (sp.life <= 0) sparks.splice(i, 1);
+          ctx.globalAlpha = 1;
+          if (sp.life <= 0) fx.sparks.splice(i, 1);
         }
 
-        // 화면 플래시 연출
-        if (flashAlpha > 0 && flashColor) {
-          ctx.fillStyle = flashColor;
-          ctx.globalAlpha = flashAlpha;
+        // 텍스트 팝업
+        for (let p = fx.popups.length - 1; p >= 0; p--) {
+          const pp = fx.popups[p];
+          pp.y -= 0.85;
+          pp.life--;
+          ctx.save();
+          ctx.globalAlpha = Math.min(1, pp.life / 16);
+          ctx.font = "900 16px sans-serif";
+          ctx.textAlign = "center";
+          ctx.lineWidth = 4;
+          ctx.strokeStyle = "#020617";
+          ctx.strokeText(pp.text, pp.x, pp.y);
+          ctx.fillStyle = pp.color;
+          ctx.fillText(pp.text, pp.x, pp.y);
+          ctx.restore();
+          if (pp.life <= 0) fx.popups.splice(p, 1);
+        }
+
+        if (fx.flash > 0) {
+          ctx.fillStyle = fx.flashColor;
+          ctx.globalAlpha = fx.flash * 0.05;
           ctx.fillRect(0, 0, canvas.width, canvas.height);
           ctx.globalAlpha = 1;
-          flashAlpha = Math.max(0, flashAlpha - 0.03);
+          fx.flash--;
         }
 
-        // 강수 배지 텍스트
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "900 16px sans-serif";
-        ctx.textAlign = "left";
-        ctx.fillText(`+${level}강`, 16, 28);
-
         ctx.restore();
-        activeAnimFrame = requestAnimationFrame(forgeLoop);
+        activeAnimFrame = requestAnimationFrame(drawForge);
       }
 
-      updateForgeUI();
-      activeAnimFrame = requestAnimationFrame(forgeLoop);
+      syncForgeUI();
+      activeAnimFrame = requestAnimationFrame(drawForge);
     }
 
-    // ==================== [고전 3] 전설의 똥피하기 PRO ====================
+    // ==================== [고전 1] 전설의 똥피하기 PRO ====================
     function initPoopDodgeGame() {
       const box = document.getElementById("arenaContainer");
       box.innerHTML = `
@@ -2360,7 +2773,7 @@
       activeAnimFrame = requestAnimationFrame(loop);
     }
 
-    // ==================== [고전 4] 스트레스 타파! 건물부수기 ====================
+    // ==================== [고전 2] 스트레스 타파! 건물부수기 ====================
     function initBuildingSmashGame() {
       const box = document.getElementById("arenaContainer");
       box.innerHTML = `
@@ -3930,4 +4343,329 @@
         ctx.moveTo(0, 75);
         ctx.lineTo(canvas.width, 75);
         ctx.stroke();
-        ctx.setLineDash
+        ctx.setLineDash([]);
+
+        if (canDrop) {
+          ctx.font = "26px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(LEVELS[curLevel].emoji, dropX, 32);
+        }
+
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          b.vy += 0.35;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vx *= 0.98;
+
+          if (b.x - b.r < 0) { b.x = b.r; b.vx *= -0.4; }
+          if (b.x + b.r > canvas.width) { b.x = canvas.width - b.r; b.vx *= -0.4; }
+          if (b.y + b.r > canvas.height) { b.y = canvas.height - b.r; b.vy *= -0.3; }
+        }
+
+        for (let i = 0; i < balls.length; i++) {
+          for (let j = i + 1; j < balls.length; j++) {
+            const a = balls[i], b = balls[j];
+            if (!a || !b) continue;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.r + b.r;
+            if (dist < minDist && dist > 0) {
+              if (a.lvl === b.lvl && a.lvl < LEVELS.length - 1) {
+                const newLvl = a.lvl + 1;
+                if (newLvl >= 5) SFX.star();
+                else SFX.coin();
+                score += LEVELS[newLvl].pts;
+                document.getElementById("mergeScore").textContent = score;
+                const nx = (a.x + b.x) / 2, ny = (a.y + b.y) / 2;
+                balls.splice(j, 1);
+                balls.splice(i, 1);
+                spawnBall(nx, ny, newLvl);
+                i--;
+                break;
+              } else {
+                const overlap = (minDist - dist) * 0.5;
+                const nx = dx / dist, ny = dy / dist;
+                a.x -= nx * overlap; a.y -= ny * overlap;
+                b.x += nx * overlap; b.y += ny * overlap;
+              }
+            }
+          }
+        }
+
+        balls.forEach(b => {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = LEVELS[b.lvl].color;
+          ctx.fill();
+          ctx.font = Math.round(b.r * 1.15) + "px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(LEVELS[b.lvl].emoji, b.x, b.y + 2);
+
+          if (b.y - b.r < 75 && Math.abs(b.vy) < 0.4 && b.y > 55) {
+            gameOver = true;
+          }
+        });
+
+        if (gameOver) {
+          SFX.gameover();
+          submitScore("food_merge", score);
+          const grade = score >= 1500 ? "👑 특상 오마카세 장인!" : (score >= 700 ? "🍣 미식 퍼즐 고수!" : "🍙 먹방 입문자!");
+          const shareMsg = `🍣 [여행 먹방 합치기] ${playerNick} 점수: ${score}점 (${grade}) — 내 점수 넘길 수 있나?`;
+          document.getElementById("mergeResult").innerHTML = renderResultBox("food_merge", grade, `최종 점수: ${score}점`, shareMsg);
+          return;
+        }
+        activeAnimFrame = requestAnimationFrame(step);
+      }
+      activeAnimFrame = requestAnimationFrame(step);
+    }
+
+    function initColorDiffGame() {
+      const box = document.getElementById("arenaContainer");
+      let stage = 1, timeLeft = 30, timer = null;
+
+      box.innerHTML = `
+        <div class="arena-title">🎨 다른 색깔 찾기</div>
+        <div class="arena-rule">30초 동안 색깔이 미세하게 다른 타일 한 개를 찾으세요!</div>
+        <div style="display:flex; justify-content:space-around; margin-bottom:10px; font-weight:900;">
+          <span>단계: <strong id="cdStage" style="color:#fbbf24; font-size:20px;">1단계</strong></span>
+          <span>남은시간: <strong id="cdTime" style="color:#f87171; font-size:20px;">30초</strong></span>
+        </div>
+        <div id="cdGrid" class="color-grid"></div>
+        <div id="cdResult"></div>
+      `;
+
+      function renderBoard() {
+        const size = Math.min(6, Math.floor((stage + 3) / 2));
+        const total = size * size;
+        const diffIdx = Math.floor(Math.random() * total);
+        const h = Math.floor(Math.random() * 360);
+        const s = 65;
+        const l = 50;
+        const deltaL = Math.max(4, 24 - stage * 1.4);
+
+        const grid = document.getElementById("cdGrid");
+        grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        grid.innerHTML = "";
+
+        for (let i = 0; i < total; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "color-tile";
+          btn.style.backgroundColor = `hsl(${h}, ${s}%, ${i === diffIdx ? l + deltaL : l}%)`;
+          btn.onclick = () => {
+            if (timeLeft <= 0) return;
+            if (i === diffIdx) {
+              SFX.good();
+              stage++;
+              document.getElementById("cdStage").textContent = stage + "단계";
+              renderBoard();
+            } else {
+              SFX.bad();
+              timeLeft = Math.max(0, timeLeft - 2);
+              showToast("❌ 오답! -2초 감점");
+            }
+          };
+          grid.appendChild(btn);
+        }
+      }
+
+      renderBoard();
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("cdTime").textContent = timeLeft + "초";
+        if (timeLeft <= 0) {
+          SFX.clear();
+          clearInterval(timer);
+          const finalStage = stage - 1;
+          submitScore("color_diff", finalStage);
+          const grade = finalStage >= 18 ? "🦅 매의 눈 보유자!" : (finalStage >= 12 ? "🎨 디자이너급 색감!" : "👀 좋은 눈썰미!");
+          const shareMsg = `🎨 [다른 색깔 찾기] ${playerNick} 기록: ${finalStage}단계 돌파 (${grade}) — 몇 단계까지 갈 수 있나?`;
+          document.getElementById("cdResult").innerHTML = renderResultBox("color_diff", grade, `최종 기록: ${finalStage}단계`, shareMsg);
+        }
+      }, 1000);
+      activeTimers.push(timer);
+    }
+
+    function initMathRushGame() {
+      const box = document.getElementById("arenaContainer");
+      let solved = 0, timeLeft = 20, ans = 0, timer = null;
+
+      box.innerHTML = `
+        <div class="arena-title">🧮 20초 암산 챌린지</div>
+        <div class="arena-rule">제한시간 20초 동안 정답을 최대한 많이 맞히세요!</div>
+        <div style="display:flex; justify-content:space-around; font-weight:900;">
+          <span>정답 수: <strong id="mrScore" style="color:#fbbf24; font-size:20px;">0문제</strong></span>
+          <span>남은시간: <strong id="mrTime" style="color:#f87171; font-size:20px;">20초</strong></span>
+        </div>
+        <div id="mrQuestion" class="math-q">12 + 15 = ?</div>
+        <div id="mrChoices" class="math-choices"></div>
+        <div id="mrResult"></div>
+      `;
+
+      function nextQ() {
+        const a = Math.floor(6 + Math.random() * 25);
+        const b = Math.floor(4 + Math.random() * 20);
+        const isPlus = Math.random() > 0.35;
+        ans = isPlus ? (a + b) : (Math.max(a, b) - Math.min(a, b));
+        document.getElementById("mrQuestion").textContent = isPlus ? `${a} + ${b} = ?` : `${Math.max(a, b)} - ${Math.min(a, b)} = ?`;
+
+        const set = new Set([ans]);
+        while (set.size < 4) {
+          set.add(Math.max(1, ans + Math.floor(Math.random() * 11) - 5));
+        }
+        const choices = Array.from(set).sort(() => Math.random() - 0.5);
+        const wrap = document.getElementById("mrChoices");
+        wrap.innerHTML = choices.map(c => `<button type="button" class="choice-btn" data-val="${c}">${c}</button>`).join("");
+        wrap.querySelectorAll(".choice-btn").forEach(btn => {
+          btn.onclick = () => {
+            if (timeLeft <= 0) return;
+            if (Number(btn.dataset.val) === ans) {
+              SFX.good();
+              solved++;
+              document.getElementById("mrScore").textContent = solved + "문제";
+              nextQ();
+            } else {
+              SFX.bad();
+              showToast("❌ 땡! 다시 골라보세요");
+            }
+          };
+        });
+      }
+
+      nextQ();
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("mrTime").textContent = timeLeft + "초";
+        if (timeLeft <= 0) {
+          SFX.clear();
+          clearInterval(timer);
+          submitScore("math_rush", solved);
+          const grade = solved >= 18 ? "🧠 인간 계산기 등극!" : (solved >= 12 ? "⚡ 두뇌 회전 최상위!" : "👏 암산 챌린지 완료!");
+          const shareMsg = `🧮 [20초 암산 챌린지] ${playerNick} 기록: ${solved}문제 정답 (${grade}) — 20초에 몇 문제 가능?`;
+          document.getElementById("mrResult").innerHTML = renderResultBox("math_rush", grade, `20초 기록: ${solved}문제 정답`, shareMsg);
+        }
+      }, 1000);
+      activeTimers.push(timer);
+    }
+
+    function initMoleHitGame() {
+      const box = document.getElementById("arenaContainer");
+      let score = 0, timeLeft = 20, activeIdx = -1, activeType = "GOLD", popTimer = null, secTimer = null;
+
+      box.innerHTML = `
+        <div class="arena-title">🔨 복주머니·두더지 잡기</div>
+        <div class="arena-rule">💰 복주머니(+10점), 👑 황금왕관(+30점)은 잡고 💣 폭탄(-20점)은 피하세요!</div>
+        <div style="display:flex; justify-content:space-around; margin-bottom:10px; font-weight:900;">
+          <span>점수: <strong id="mhScore" style="color:#fbbf24; font-size:20px;">0점</strong></span>
+          <span>남은시간: <strong id="mhTime" style="color:#f87171; font-size:20px;">20초</strong></span>
+        </div>
+        <div id="mhGrid" class="mole-grid"></div>
+        <div id="mhResult"></div>
+      `;
+
+      const grid = document.getElementById("mhGrid");
+      for (let i = 0; i < 9; i++) {
+        const hole = document.createElement("button");
+        hole.type = "button";
+        hole.className = "mole-hole";
+        hole.onclick = () => {
+          if (timeLeft <= 0 || i !== activeIdx) return;
+          if (activeType === "GOLD") { SFX.coin(); score += 10; }
+          else if (activeType === "KING") { SFX.star(); score += 30; }
+          else if (activeType === "BOMB") { SFX.bad(); score = Math.max(0, score - 20); showToast("💥 펑! 폭탄 터치 -20점"); }
+          document.getElementById("mhScore").textContent = score + "점";
+          activeIdx = -1;
+          renderHoles();
+        };
+        grid.appendChild(hole);
+      }
+
+      function renderHoles() {
+        const holes = grid.querySelectorAll(".mole-hole");
+        holes.forEach((h, idx) => {
+          if (idx === activeIdx) {
+            h.textContent = activeType === "GOLD" ? "💰" : (activeType === "KING" ? "👑" : "💣");
+          } else {
+            h.textContent = "🕳️";
+          }
+        });
+      }
+
+      popTimer = setInterval(() => {
+        activeIdx = Math.floor(Math.random() * 9);
+        const r = Math.random();
+        activeType = r < 0.6 ? "GOLD" : (r < 0.8 ? "KING" : "BOMB");
+        renderHoles();
+      }, 650);
+
+      secTimer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("mhTime").textContent = timeLeft + "초";
+        if (timeLeft <= 0) {
+          SFX.clear();
+          clearInterval(popTimer);
+          clearInterval(secTimer);
+          activeIdx = -1;
+          renderHoles();
+          submitScore("mole_hit", score);
+          const grade = score >= 220 ? "⚡ 전설의 광클 마스터!" : (score >= 150 ? "🔥 대박 복주머니 헌터!" : "👍 즐거운 두더지 사냥!");
+          const shareMsg = `🔨 [복주머니 잡기] ${playerNick} 점수: ${score}점 (${grade}) — 나보다 많이 잡을 사람?`;
+          document.getElementById("mhResult").innerHTML = renderResultBox("mole_hit", grade, `최종 점수: ${score}점`, shareMsg);
+        }
+      }, 1000);
+      activeTimers.push(popTimer, secTimer);
+    }
+
+    function initHighLowGame() {
+      const box = document.getElementById("arenaContainer");
+      let streak = 0, curCard = Math.floor(2 + Math.random() * 11), over = false;
+
+      box.innerHTML = `
+        <div class="arena-title">🃏 하이로우 카드 예측</div>
+        <div class="arena-rule">다음 카드(1~13)가 현재 카드보다 높을지(HIGH) 낮을지(LOW) 맞히세요!</div>
+        <div style="font-size:18px; font-weight:900; color:#fbbf24;">현재 연승: <span id="hlStreak">0</span>연승</div>
+        <div id="hlCard" class="card-box">${curCard}</div>
+        <div class="hl-btns" id="hlBtns">
+          <button type="button" class="big-action-btn ready" id="btnHigh">⬆️ 높다 (HIGH)</button>
+          <button type="button" class="big-action-btn stop" id="btnLow">⬇️ 낮다 (LOW)</button>
+        </div>
+        <div id="hlResult"></div>
+      `;
+
+      function guess(isHigh) {
+        if (over) return;
+        let next = Math.floor(1 + Math.random() * 13);
+        while (next === curCard) next = Math.floor(1 + Math.random() * 13);
+
+        const win = isHigh ? (next > curCard) : (next < curCard);
+        curCard = next;
+        document.getElementById("hlCard").textContent = curCard;
+
+        if (win) {
+          SFX.good();
+          streak++;
+          document.getElementById("hlStreak").textContent = streak;
+          showToast("🎉 정답! " + streak + "연승 달성!");
+        } else {
+          SFX.gameover();
+          over = true;
+          document.getElementById("hlBtns").style.display = "none";
+          submitScore("high_low", streak);
+          const grade = streak >= 7 ? "🔮 미래를 보는 예언가!" : (streak >= 4 ? "🍀 행운의 주인공!" : "🎲 아쉽다! 한 번 더?");
+          const shareMsg = `🃏 [하이로우 카드 예측] ${playerNick} 기록: ${streak}연승 (${grade}) — 연승 기록 깨볼 사람?`;
+          document.getElementById("hlResult").innerHTML = renderResultBox("high_low", grade, `최종 기록: ${streak}연승`, shareMsg);
+        }
+      }
+
+      document.getElementById("btnHigh").onclick = () => guess(true);
+      document.getElementById("btnLow").onclick = () => guess(false);
+    }
+
+    // 초기 로비 실행
+    renderLobby();
+  </script>
+</body>
+</html>
