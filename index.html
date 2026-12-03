@@ -125,6 +125,33 @@
       border-color: #38bdf8;
       background: linear-gradient(160deg, #1e293b 0%, #0c4a6e 100%);
     }
+    .game-tile.grow-tile {
+      border-color: #22c55e;
+      background: linear-gradient(160deg, #1e293b 0%, #14532d 100%);
+    }
+    .tile-grow-tag {
+      font-size: 10px;
+      font-weight: 900;
+      background: #4ade80;
+      color: #052e16;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
+    /* 육성 · 키우기 게임 공통 */
+    .grow-bar { height: 10px; background: #0f172a; border-radius: 6px; overflow: hidden; }
+    .grow-bar > div { height: 100%; border-radius: 6px; transition: width 0.2s; }
+    .grow-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .grow-btn { background: #334155; color: #ffffff; border-radius: 12px; padding: 10px 8px; font-weight: 800; font-size: 13.5px; text-align: left; line-height: 1.35; }
+    .grow-btn:active { transform: scale(0.98); }
+    .grow-btn:disabled { opacity: 0.45; }
+    .grow-btn small { display: block; color: #94a3b8; font-weight: 600; font-size: 11.5px; }
+    .stat-row { display: grid; grid-template-columns: 70px 1fr 38px; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 800; margin: 5px 0; text-align: left; }
+    .grow-log { min-height: 40px; background: #0f172a; border-radius: 10px; padding: 8px 10px; font-size: 12.5px; color: #e2e8f0; margin-top: 10px; text-align: left; line-height: 1.55; }
+    .slime-stage { position: relative; height: 150px; display: flex; align-items: center; justify-content: center; }
+    .slime-body { font-size: 96px; line-height: 1; cursor: pointer; user-select: none; -webkit-user-select: none; touch-action: manipulation; display: inline-block; transition: transform 0.08s; filter: drop-shadow(0 0 18px var(--glow)); }
+    .slime-body.pop { transform: scale(1.18, 0.86); }
+    .float-txt { position: absolute; font-weight: 900; color: #fbbf24; pointer-events: none; animation: growFloatUp 0.8s ease-out forwards; }
+    @keyframes growFloatUp { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(-50px); } }
     .game-tile.ext-tile {
       border-color: #10b981;
       background: linear-gradient(160deg, #1e293b 0%, #064e3b 100%);
@@ -723,6 +750,9 @@
       <div class="cat-header">🚀 아케이드 액션 & 서바이벌 (2종)</div>
       <div id="actionLobbyGrid" class="lobby-grid"></div>
 
+      <div class="cat-header">🌱 육성 · 키우기 게임 (2종)</div>
+      <div id="growLobbyGrid" class="lobby-grid"></div>
+
       <div class="cat-header">🌐 스페셜 오픈소스 게임관 (바로가기)</div>
       <div id="extLobbyGrid" class="lobby-grid"></div>
 
@@ -890,6 +920,142 @@
       };
     })();
 
+    // ==================== 로비 배경음악 "네온 오락실" (Web Audio 8비트 시퀀서, 음원 파일 없음) ====================
+    // 브라우저 정책상 첫 터치/클릭 뒤에만 재생되고, 로비에서만 나오며, 소리 OFF 버튼을 따릅니다.
+    const BGM = (function() {
+      const SONG = {
+        bpm: 150,
+        tracks: [
+          { wave: "square", vol: 0.07, gate: 0.85, bars: [
+            "E5 . G5 . C6 ~ ~ . B5 . G5 . E5 ~ . .",
+            "A5 . C6 . E6 ~ . . D6 . C6 . A5 ~ . .",
+            "F5 . A5 . C6 . A5 . G5 . F5 . E5 ~ D5 .",
+            "D5 . G5 . B5 ~ . . D6 ~ . . G5 ~ ~ ~"] },
+          { wave: "triangle", vol: 0.16, gate: 0.8, bars: [
+            "C3 . C4 . C3 . C4 . C3 . C4 . C3 . C4 .",
+            "A2 . A3 . A2 . A3 . A2 . A3 . A2 . A3 .",
+            "F2 . F3 . F2 . F3 . F2 . F3 . F2 . F3 .",
+            "G2 . G3 . G2 . G3 . G2 . G3 . G2 . G3 ."] },
+          { wave: "drums", vol: 0.12, bars: Array(4).fill("K . x . S . x . K . K . S . x x") }
+        ]
+      };
+      let ctx = null, master = null, noiseBuf = null, timer = null, step = 0, nextTime = 0, unlocked = false;
+
+      function freq(n) {
+        const m = n.match(/^([A-G])(#|b)?(\d)$/);
+        const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1]] + (m[2] === "#" ? 1 : m[2] === "b" ? -1 : 0);
+        return 440 * Math.pow(2, ((+m[3] + 1) * 12 + base - 69) / 12);
+      }
+      // "C5 . E5 ~" → "."=쉼, "~"=앞 음 늘리기, "+"=동시에
+      SONG.tracks.forEach(tr => {
+        tr.ev = [];
+        tr.bars.join(" ").split(/\s+/).forEach(t => {
+          if (t === "~") { for (let j = tr.ev.length - 1; j >= 0; j--) if (tr.ev[j]) { tr.ev[j].len++; break; } tr.ev.push(null); }
+          else if (t === ".") tr.ev.push(null);
+          else tr.ev.push({ notes: t.split("+"), len: 1 });
+        });
+      });
+
+      function ensure() {
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return false;
+          ctx = new AudioCtx();
+          master = ctx.createGain();
+          master.gain.value = 0.45;
+          master.connect(ctx.destination);
+          noiseBuf = ctx.createBuffer(1, ctx.sampleRate * 0.5, ctx.sampleRate);
+          const d = noiseBuf.getChannelData(0);
+          for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        }
+        if (ctx.state === "suspended") ctx.resume().catch(() => {});
+        return true;
+      }
+
+      function synth(tr, n, t, dur) {
+        const osc = ctx.createOscillator(), g = ctx.createGain();
+        osc.type = tr.wave;
+        osc.frequency.value = freq(n);
+        osc.connect(g); g.connect(master);
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(tr.vol, t + 0.005);
+        g.gain.setValueAtTime(tr.vol * 0.7, t + Math.max(0.005, dur - 0.04));
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.04);
+        osc.start(t); osc.stop(t + dur + 0.06);
+      }
+
+      function drum(kind, t, vol) {
+        if (kind === "K") {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.12);
+          g.gain.setValueAtTime(vol * 1.6, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+          o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.15);
+          return;
+        }
+        const s = ctx.createBufferSource(), f = ctx.createBiquadFilter(), g = ctx.createGain();
+        const len = kind === "S" ? 0.12 : 0.03;
+        s.buffer = noiseBuf;
+        f.type = kind === "S" ? "bandpass" : "highpass";
+        f.frequency.value = kind === "S" ? 1800 : 7000;
+        g.gain.setValueAtTime(kind === "S" ? vol : vol * 0.5, t);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+        s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + len + 0.01);
+      }
+
+      function tick() {
+        const stepDur = 60 / SONG.bpm / 4;
+        if (nextTime < ctx.currentTime) nextTime = ctx.currentTime + 0.05; // 잠깐 멈췄다 오면 밀린 음을 한꺼번에 치지 않음
+        while (nextTime < ctx.currentTime + 0.15) {
+          SONG.tracks.forEach(tr => {
+            const e = tr.ev[step % tr.ev.length];
+            if (!e) return;
+            if (tr.wave === "drums") e.notes.forEach(k => drum(k, nextTime, tr.vol));
+            else e.notes.forEach(n => synth(tr, n, nextTime, e.len * stepDur * tr.gate));
+          });
+          nextTime += stepDur;
+          step++;
+        }
+      }
+
+      return {
+        unlock() { unlocked = true; },
+        start() {
+          if (timer || !unlocked || !SFX.isEnabled() || document.hidden) return;
+          if (!ensure()) return;
+          step = 0;
+          nextTime = ctx.currentTime + 0.05;
+          master.gain.cancelScheduledValues(ctx.currentTime);
+          master.gain.setValueAtTime(0.45, ctx.currentTime);
+          timer = setInterval(tick, 25);
+          tick();
+        },
+        stop() {
+          if (timer) clearInterval(timer);
+          timer = null;
+          if (ctx) { // 미리 예약된 음까지 바로 조용히
+            master.gain.cancelScheduledValues(ctx.currentTime);
+            master.gain.setTargetAtTime(0, ctx.currentTime, 0.02);
+          }
+        }
+      };
+    })();
+
+    function isLobbyShown() {
+      return document.getElementById("lobbyView").style.display !== "none";
+    }
+    function startLobbyMusicOnFirstTouch() {
+      BGM.unlock();
+      if (isLobbyShown()) BGM.start();
+      window.removeEventListener("pointerdown", startLobbyMusicOnFirstTouch);
+      window.removeEventListener("keydown", startLobbyMusicOnFirstTouch);
+    }
+    window.addEventListener("pointerdown", startLobbyMusicOnFirstTouch);
+    window.addEventListener("keydown", startLobbyMusicOnFirstTouch);
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) BGM.stop();
+      else if (isLobbyShown()) BGM.start();
+    });
+
     const soundBtn = document.getElementById("btnToggleSound");
     function updateSoundBtnUI() {
       if (SFX.isEnabled()) {
@@ -904,7 +1070,8 @@
     soundBtn.addEventListener("click", () => {
       const on = SFX.toggle();
       updateSoundBtnUI();
-      showToast(on ? "🔊 효과음이 켜졌습니다." : "🔇 무음 모드로 전환되었습니다.");
+      if (on && isLobbyShown()) { BGM.unlock(); BGM.start(); } else if (!on) BGM.stop();
+      showToast(on ? "🔊 효과음·배경음악이 켜졌습니다." : "🔇 무음 모드로 전환되었습니다.");
     });
 
     const GAMES = [
@@ -916,6 +1083,8 @@
 
       // 아케이드 액션 & 서바이벌 2종
       { id: "jetpack_fly", category: "ACTION", badgeText: "슈팅 액션", icon: "🚀", name: "제트팩 비행 어드벤처", desc: "레이저 소행성 파괴 · 보호막 · 자석 아이템까지 탑재한 우주 슈팅 비행!", unit: "점", sortDir: "DESC" },
+      { id: "wizard_raise", category: "GROW", badgeText: "육성 시뮬", icon: "🧙", name: "꼬마 마법사 키우기", desc: "10살 아이를 18살까지! 계절마다 일정을 짜서 대마법사·기사·아이돌 등 12가지 엔딩 도전", unit: "점", sortDir: "DESC" },
+      { id: "slime_raise", category: "GROW", badgeText: "방치형", icon: "🫧", name: "슬라임 키우기", desc: "톡톡 먹이 주고 집 지어 주기! 꺼 둬도 혼자 자라는 슬라임을 드래곤까지 진화", unit: "레벨", sortDir: "DESC" },
       { id: "food_worm", category: "ACTION", badgeText: "업그레이드", icon: "🐉", name: "여행 먹방 뱀 키우기", desc: "회전 레이저 장애물 & 대시 게이지 추가! 폭탄·경쟁 뱀을 피해 최장 도전", unit: "점", sortDir: "DESC" },
 
       // 기존 미니게임 8종
@@ -1133,6 +1302,9 @@
       } else if (g.category === "ACTION") {
         cls = "game-tile action-tile";
         badgeHtml = `<span class="tile-new-tag">${g.badgeText}</span>`;
+      } else if (g.category === "GROW") {
+        cls = "game-tile grow-tile";
+        badgeHtml = `<span class="tile-grow-tag">${g.badgeText}</span>`;
       }
       return `<button type="button" class="${cls}" onclick="openGame('${g.id}')">
         <div>
@@ -1152,9 +1324,11 @@
       activeGameId = null;
       document.getElementById("lobbyView").style.display = "block";
       document.getElementById("gameView").style.display = "none";
+      BGM.start();
 
       document.getElementById("classicLobbyGrid").innerHTML = GAMES.filter(g => g.category === "CLASSIC").map(makeTileHTML).join("");
       document.getElementById("actionLobbyGrid").innerHTML = GAMES.filter(g => g.category === "ACTION").map(makeTileHTML).join("");
+      document.getElementById("growLobbyGrid").innerHTML = GAMES.filter(g => g.category === "GROW").map(makeTileHTML).join("");
       document.getElementById("miniLobbyGrid").innerHTML = GAMES.filter(g => g.category === "MINI").map(makeTileHTML).join("");
 
       document.getElementById("extLobbyGrid").innerHTML = EXTERNAL_GAMES.map(eg => `
@@ -1186,6 +1360,7 @@
       SFX.click();
       clearAllTimers();
       activeGameId = gameId;
+      BGM.stop();
       window.FBTrack.log("game_start", { gameId: gameId });
       const game = GAMES.find(g => g.id === gameId);
       document.getElementById("lobbyView").style.display = "none";
@@ -1207,6 +1382,8 @@
       else if (gameId === "math_rush") initMathRushGame();
       else if (gameId === "mole_hit") initMoleHitGame();
       else if (gameId === "high_low") initHighLowGame();
+      else if (gameId === "wizard_raise") initWizardRaiseGame();
+      else if (gameId === "slime_raise") initSlimeRaiseGame();
     }
 
     function renderResultBox(gameId, gradeText, scoreText, shareMessage) {
@@ -4725,6 +4902,285 @@
 
       document.getElementById("btnHigh").onclick = () => guess(true);
       document.getElementById("btnLow").onclick = () => guess(false);
+    }
+
+    // ==================== [육성 시뮬레이션] 꼬마 마법사 키우기 ====================
+    function initWizardRaiseGame() {
+      const box = document.getElementById("arenaContainer");
+      const SEASONS = ["🌸 봄", "☀️ 여름", "🍁 가을", "❄️ 겨울"];
+      const START_AGE = 10, TOTAL = 8 * 4, ALLOWANCE = 30;
+      const STATS = [
+        { k: "hp", label: "💪 체력", color: "#f87171" },
+        { k: "int", label: "📘 지력", color: "#60a5fa" },
+        { k: "mag", label: "🔮 마력", color: "#a78bfa" },
+        { k: "charm", label: "✨ 매력", color: "#f472b6" },
+        { k: "moral", label: "🕊️ 도덕", color: "#34d399" }
+      ];
+      const ACTS = [
+        { id: "study", icon: "📚", name: "마법학교 공부", cost: 30, eff: { int: [8, 12], mag: [2, 4] }, stress: 10 },
+        { id: "magic", icon: "🔮", name: "마법 수련", cost: 40, eff: { mag: [9, 13], hp: [-3, -1] }, stress: 12 },
+        { id: "sword", icon: "⚔️", name: "검술 도장", cost: 30, eff: { hp: [9, 13], moral: [0, 2] }, stress: 10 },
+        { id: "art", icon: "🎤", name: "노래·춤 교실", cost: 30, eff: { charm: [9, 13] }, stress: 7 },
+        { id: "work", icon: "🍞", name: "빵집 아르바이트", cost: 0, gold: [60, 90], eff: { hp: [1, 3], moral: [1, 3] }, stress: 9 },
+        { id: "temple", icon: "⛪", name: "신전 봉사", cost: 0, gold: [5, 15], eff: { moral: [8, 12] }, stress: -4 },
+        { id: "rest", icon: "🏖️", name: "휴식·여행", cost: 20, eff: {}, stress: -35 }
+      ];
+      const ENDINGS = [
+        { name: "🎒 자유로운 방랑자", test: s => s.stress >= 100, bonus: 80 },
+        { name: "🌟 전설의 대마법사", test: s => s.mag >= 150 && s.int >= 70, bonus: 600 },
+        { name: "👑 왕국 수호 기사단장", test: s => s.hp >= 170 && s.moral >= 90, bonus: 550 },
+        { name: "😇 빛의 성녀", test: s => s.moral >= 170 && s.mag >= 90, bonus: 550 },
+        { name: "🎤 대륙 최고의 아이돌", test: s => s.charm >= 170, bonus: 500 },
+        { name: "📜 왕립 아카데미 대학자", test: s => s.int >= 170, bonus: 500 },
+        { name: "💰 대륙 제일의 거상", test: s => s.gold >= 2000, bonus: 450 },
+        { name: "🗺️ 용을 쫓는 모험가", test: s => s.hp >= 110 && s.mag >= 110, bonus: 400 },
+        { name: "🔮 마을 점술사", test: s => s.mag >= 120, bonus: 300 },
+        { name: "🛡️ 마을 경비대원", test: s => s.hp >= 120, bonus: 300 },
+        { name: "🍞 동네 빵집 사장님", test: s => s.gold >= 900, bonus: 250 },
+        { name: "🌾 평화로운 마을 주민", test: () => true, bonus: 100 }
+      ];
+      const rnd = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
+      const clamp = v => Math.max(0, Math.min(100, v));
+      const labelOf = k => STATS.find(x => x.k === k).label;
+      const EVENTS = [
+        s => { if (s.charm + rnd(0, 80) >= 120) { s.gold += 150; s.charm += 5; return "🎪 축제 노래자랑에서 우승! 상금 150G (매력 +5)"; } s.charm += 2; return "🎪 축제 노래자랑에 나갔지만 아쉽게 탈락… (매력 +2)"; },
+        s => { if (s.mag + rnd(0, 80) >= 120) { s.gold += 200; s.mag += 6; return "🔮 마법 경연대회 우승! 상금 200G (마력 +6)"; } s.mag += 2; return "🔮 마법 경연대회 예선 탈락… 다음엔 꼭! (마력 +2)"; },
+        s => { if (s.hp + rnd(0, 80) >= 120) { s.gold += 180; s.hp += 6; return "⚔️ 왕국 무술대회 우승! 상금 180G (체력 +6)"; } s.hp += 2; return "⚔️ 무술대회에서 아깝게 졌어요 (체력 +2)"; },
+        s => { s.moral += 6; return "🐈 길 잃은 고양이를 주인에게 데려다줬어요 (도덕 +6)"; },
+        s => { s.hp = Math.max(0, s.hp - 5); s.stress += 5; return "🤧 감기에 걸려 며칠 앓았어요 (체력 -5, 스트레스 +5)"; },
+        s => { s.gold += 50; return "🪙 길에서 반짝이는 금화를 주웠어요 (+50G)"; },
+        s => { s.int += 5; return "📖 도서관에서 신기한 마법책을 발견! (지력 +5)"; },
+        s => { s.stress += 10; s.charm = Math.max(0, s.charm - 2); return "😤 친구와 크게 다퉜어요 (스트레스 +10, 매력 -2)"; }
+      ];
+
+      let name = (localStorage.getItem("wizard_child_name") || "루나");
+      let s, turn, logs, over;
+
+      function startScreen() {
+        box.innerHTML = `
+          <div class="arena-title">🧙 꼬마 마법사 키우기</div>
+          <div class="arena-rule">10살 아이를 18살이 될 때까지 키워 보세요! 계절마다 일정을 하나 고르면 능력치가 자라요.<br>
+            스트레스가 쌓이면 효율이 떨어지고 가출할 수도 있어요. 마지막 능력치에 따라 12가지 엔딩이 기다립니다.</div>
+          <div style="margin:10px 0 6px; font-weight:800;">아이 이름</div>
+          <input id="wzName" maxlength="8" class="nick-input" value="${name}" style="max-width:200px; text-align:center;" />
+          <div style="margin-top:14px;"><button type="button" class="big-action-btn ready" id="wzStart">🌱 키우기 시작</button></div>`;
+        document.getElementById("wzStart").onclick = () => {
+          name = document.getElementById("wzName").value.replace(/[<>&"'`\\]/g, "").trim() || "루나";
+          localStorage.setItem("wizard_child_name", name);
+          s = { hp: 10, int: 10, mag: 10, charm: 10, moral: 10, stress: 0, gold: 200 };
+          turn = 0; over = false;
+          logs = [`🍼 ${name}의 마법사 수업이 시작됐어요! 매 계절 용돈 ${ALLOWANCE}G가 들어와요.`];
+          SFX.click();
+          render();
+        };
+      }
+
+      function render() {
+        const age = START_AGE + Math.floor(turn / 4);
+        const kid = age < 13 ? "🧒" : (age < 16 ? "🧑" : "🧑‍🎓");
+        const stressColor = s.stress >= 80 ? "#ef4444" : (s.stress >= 50 ? "#f59e0b" : "#22c55e");
+        box.innerHTML = `
+          <div class="arena-title">${kid} ${name} · ${age}살 ${SEASONS[turn % 4]}</div>
+          <div class="arena-rule">남은 계절 ${TOTAL - turn}번 · 💰 ${s.gold}G</div>
+          ${STATS.map(st => `<div class="stat-row"><span>${st.label}</span><div class="grow-bar"><div style="width:${Math.min(100, s[st.k] / 2.2)}%; background:${st.color};"></div></div><span>${s[st.k]}</span></div>`).join("")}
+          <div class="stat-row"><span>😵 스트레스</span><div class="grow-bar"><div style="width:${s.stress}%; background:${stressColor};"></div></div><span>${s.stress}</span></div>
+          <div class="grow-btns">
+            ${ACTS.map(a => `<button type="button" class="grow-btn" data-act="${a.id}" ${s.gold < a.cost ? "disabled" : ""}>${a.icon} ${a.name}<small>${a.cost ? a.cost + "G 필요" : "무료"}${a.gold ? " · 돈을 벌어요" : ""}</small></button>`).join("")}
+          </div>
+          <div class="grow-log">${logs.join("<br>")}</div>`;
+        box.querySelectorAll("[data-act]").forEach(b => { b.onclick = () => act(ACTS.find(a => a.id === b.dataset.act)); });
+      }
+
+      function act(a) {
+        if (over || s.gold < a.cost) return;
+        const msgs = [];
+        if (a.id !== "rest" && s.stress >= 90 && Math.random() < 0.4) {
+          s.stress = clamp(s.stress - 20);
+          s.gold = Math.max(0, s.gold - 30);
+          msgs.push(`😢 ${name}(이)가 스트레스를 못 이겨 가출했어요… 이번 계절은 그냥 지나갔어요 (-30G)`);
+          SFX.bad();
+        } else {
+          s.gold -= a.cost;
+          const m = s.stress >= 80 ? 0.5 : (s.stress >= 50 ? 0.8 : 1);
+          const parts = [];
+          Object.keys(a.eff).forEach(k => {
+            let v = rnd(a.eff[k][0], a.eff[k][1]);
+            if (v > 0) v = Math.max(1, Math.round(v * m));
+            s[k] = Math.max(0, s[k] + v);
+            if (v !== 0) parts.push(`${labelOf(k)} ${v > 0 ? "+" : ""}${v}`);
+          });
+          if (a.gold) { const g = rnd(a.gold[0], a.gold[1]); s.gold += g; parts.push(`💰 +${g}G`); }
+          s.stress = clamp(s.stress + a.stress);
+          parts.push(`스트레스 ${a.stress > 0 ? "+" : ""}${a.stress}`);
+          msgs.push(`${a.icon} ${a.name}: ${parts.join(", ")}${m < 1 ? " (지쳐서 효율이 떨어졌어요)" : ""}`);
+          SFX.good();
+        }
+        if (Math.random() < 0.35) msgs.push(EVENTS[rnd(0, EVENTS.length - 1)](s));
+        s.stress = clamp(s.stress);
+        s.gold += ALLOWANCE;
+        turn++;
+        if (turn % 4 === 0 && turn < TOTAL) msgs.push(`🎂 ${name}(이)가 ${START_AGE + turn / 4}살이 되었어요!`);
+        logs = msgs;
+        if (turn >= TOTAL) finish(); else render();
+      }
+
+      function finish() {
+        over = true;
+        const ending = ENDINGS.find(e => e.test(s));
+        const score = s.hp + s.int + s.mag + s.charm + s.moral + Math.floor(s.gold / 10) + ending.bonus;
+        submitScore("wizard_raise", score);
+        SFX.clear();
+        const shareMsg = `🧙 [꼬마 마법사 키우기] ${playerNick}의 아이 ${name}(이)가 18살이 되어 "${ending.name}"(이)가 되었어요! 최종 ${score.toLocaleString()}점 — 너는 어떤 엔딩?`;
+        box.innerHTML = `
+          <div class="arena-title">🎓 ${name}, 18살 성인식</div>
+          <div class="arena-rule">${logs.join("<br>")}</div>
+          ${STATS.map(st => `<div class="stat-row"><span>${st.label}</span><div class="grow-bar"><div style="width:${Math.min(100, s[st.k] / 2.2)}%; background:${st.color};"></div></div><span>${s[st.k]}</span></div>`).join("")}
+          <div style="font-size:13px; color:#cbd5e1; margin:6px 0 2px;">💰 모은 돈 ${s.gold}G · 😵 스트레스 ${s.stress}</div>
+          ${renderResultBox("wizard_raise", ending.name, `최종 점수: ${score.toLocaleString()}점`, shareMsg)}`;
+      }
+
+      startScreen();
+    }
+
+    // ==================== [방치형 키우기] 슬라임 키우기 ====================
+    function initSlimeRaiseGame() {
+      const box = document.getElementById("arenaContainer");
+      const KEY = "slime_save_v1";
+      const FORMS = [
+        ["💧", "물방울 슬라임", "#38bdf8"], ["🟢", "말랑 젤리 슬라임", "#4ade80"], ["🍮", "푸딩 슬라임", "#fbbf24"],
+        ["🔥", "불꽃 슬라임", "#f97316"], ["⚡", "번개 슬라임", "#facc15"], ["❄️", "얼음 슬라임", "#67e8f9"],
+        ["💎", "보석 슬라임", "#a78bfa"], ["👑", "킹 슬라임", "#f59e0b"], ["🌌", "우주 슬라임", "#818cf8"], ["🐉", "드래곤 슬라임", "#ef4444"]
+      ];
+      const MAX_LV = FORMS.length * 5;
+      const fresh = () => ({ lv: 1, exp: 0, gold: 0, tap: 1, auto: 0, food: 0, house: 0, potion: 0, last: Date.now() });
+      let s;
+      try { s = Object.assign(fresh(), JSON.parse(localStorage.getItem(KEY) || "{}")); } catch (e) { s = fresh(); }
+      const need = lv => Math.floor(10 * Math.pow(1.4, lv - 1));
+      const mult = () => 1 + s.potion * 0.2;
+      const form = () => FORMS[Math.min(FORMS.length - 1, Math.floor((s.lv - 1) / 5))];
+      const UPG = [
+        { id: "food", icon: "🍬", name: "맛있는 먹이", desc: "터치할 때 더 많이 자라요", base: 15, rate: 1.55, apply() { s.tap += s.food; } },
+        { id: "house", icon: "🏠", name: "아늑한 집", desc: "가만히 있어도 1초마다 자라요", base: 40, rate: 1.5, apply() { s.auto += s.house; } },
+        { id: "potion", icon: "🧪", name: "성장 물약", desc: "모든 성장 +20%", base: 300, rate: 2.5, apply() {} }
+      ];
+      const cost = u => Math.floor(u.base * Math.pow(u.rate, s[u.id]));
+      const fmt = n => Math.floor(n).toLocaleString();
+      const el = id => document.getElementById(id);
+      const save = () => { s.last = Date.now(); localStorage.setItem(KEY, JSON.stringify(s)); };
+
+      function gain(amount) {
+        const v = amount * mult();
+        s.gold += v;
+        let leveled = false, evolved = false;
+        if (s.lv < MAX_LV) {
+          s.exp += v;
+          while (s.lv < MAX_LV && s.exp >= need(s.lv)) {
+            s.exp -= need(s.lv);
+            s.lv++;
+            leveled = true;
+            if ((s.lv - 1) % 5 === 0) evolved = true;
+          }
+          if (s.lv >= MAX_LV) s.exp = 0;
+        }
+        if (evolved) {
+          SFX.clear();
+          showToast(`✨ 진화! ${form()[0]} ${form()[1]}(으)로 변신했어요!`);
+          submitScore("slime_raise", s.lv);
+          buildUI();
+        } else if (leveled) {
+          SFX.coin();
+          saveRecord("slime_raise", playerNick, s.lv, true);
+        }
+        return v;
+      }
+
+      function buildUI(msg) {
+        const f = form();
+        box.innerHTML = `
+          <div class="arena-title">🫧 슬라임 키우기</div>
+          <div class="arena-rule">슬라임을 톡톡 눌러 먹이를 주세요! 5레벨마다 진화하고, 집을 지어 주면 꺼 둬도 혼자 자라요.</div>
+          <div style="font-weight:900; font-size:16px; color:${f[2]};">${f[0]} ${f[1]}</div>
+          <div class="slime-stage" id="slStage"><span class="slime-body" id="slBody" style="--glow:${f[2]};">${f[0]}</span></div>
+          <div style="display:flex; justify-content:space-between; font-size:13px; font-weight:800;"><span id="slLv"></span><span id="slGold" style="color:#fbbf24;"></span></div>
+          <div class="grow-bar" style="margin:6px 0 4px;"><div id="slBar" style="background:${f[2]}; width:0%;"></div></div>
+          <div style="font-size:11.5px; color:#94a3b8; text-align:right;" id="slExp"></div>
+          <div class="grow-btns" style="grid-template-columns:1fr;">
+            ${UPG.map(u => `<button type="button" class="grow-btn" id="slU_${u.id}" data-u="${u.id}">${u.icon} ${u.name} <span id="slU_${u.id}_lv" style="color:#94a3b8;"></span><small>${u.desc} · 비용 <b id="slU_${u.id}_c" style="color:#fbbf24;"></b></small></button>`).join("")}
+          </div>
+          <div class="grow-log" id="slLog">${msg || "💡 처음엔 먹이를, 골드가 모이면 집을 업그레이드해 보세요."}</div>
+          <button type="button" id="slReset" style="margin-top:10px; font-size:11.5px; color:#94a3b8;">🔄 처음부터 다시 키우기</button>`;
+
+        const body = el("slBody");
+        body.addEventListener("pointerdown", e => {
+          const v = gain(s.tap);
+          const stage = el("slStage"), b = el("slBody");
+          b.classList.add("pop");
+          setTimeout(() => b.classList.remove("pop"), 90);
+          const ft = document.createElement("span");
+          ft.className = "float-txt";
+          ft.textContent = "+" + fmt(Math.max(1, v));
+          const r = stage.getBoundingClientRect();
+          ft.style.left = (e.clientX - r.left - 10) + "px";
+          ft.style.top = (e.clientY - r.top - 20) + "px";
+          stage.appendChild(ft);
+          setTimeout(() => ft.remove(), 800);
+          if (Math.random() < 0.3) SFX.click();
+          save();
+          update();
+        });
+        UPG.forEach(u => {
+          el("slU_" + u.id).onclick = () => {
+            const c = cost(u);
+            if (s.gold < c) return;
+            s.gold -= c;
+            s[u.id]++;
+            u.apply();
+            SFX.anvil();
+            el("slLog").textContent = `${u.icon} ${u.name} Lv.${s[u.id]} 업그레이드 완료!`;
+            save();
+            update();
+          };
+        });
+        el("slReset").onclick = () => {
+          if (!confirm("정말 처음부터 다시 키울까요? 지금 슬라임은 사라져요.")) return;
+          s = fresh();
+          save();
+          buildUI();
+          update();
+        };
+        update();
+      }
+
+      function update() {
+        if (!el("slLv")) return;
+        const pct = s.lv >= MAX_LV ? 100 : Math.min(100, s.exp / need(s.lv) * 100);
+        el("slLv").textContent = `Lv.${s.lv}${s.lv >= MAX_LV ? " (MAX)" : ""}`;
+        el("slGold").textContent = `💰 ${fmt(s.gold)}G`;
+        el("slBar").style.width = pct + "%";
+        el("slExp").textContent = s.lv >= MAX_LV ? "🏆 최종 진화 완료!" : `${fmt(s.exp)} / ${fmt(need(s.lv))} · 터치 +${fmt(s.tap * mult())} · 자동 +${fmt(s.auto * mult())}/초`;
+        UPG.forEach(u => {
+          el(`slU_${u.id}_lv`).textContent = "Lv." + s[u.id];
+          el(`slU_${u.id}_c`).textContent = fmt(cost(u)) + "G";
+          el("slU_" + u.id).disabled = s.gold < cost(u);
+        });
+      }
+
+      // 자리를 비운 동안 자란 만큼 (최대 8시간, 효율 50%)
+      const awaySec = Math.min(8 * 3600, Math.max(0, (Date.now() - s.last) / 1000));
+      buildUI();
+      if (s.auto > 0 && awaySec > 30) {
+        const g = gain(s.auto * awaySec * 0.5);
+        if (el("slLog")) el("slLog").textContent = `💤 자리를 비운 ${Math.floor(awaySec / 60)}분 동안 슬라임이 혼자 ${fmt(g)}만큼 자랐어요!`;
+      }
+      save();
+      update();
+
+      const timer = setInterval(() => {
+        if (s.auto > 0) gain(s.auto);
+        save();
+        update();
+      }, 1000);
+      activeTimers.push(timer);
     }
 
     // 초기 로비 실행
