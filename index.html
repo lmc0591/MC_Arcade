@@ -32,17 +32,24 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 8px;
     }
-    .app-title { font-size: 18px; font-weight: 900; color: #ffffff; display: flex; align-items: center; gap: 6px; }
+    .app-title { font-size: 16.5px; font-weight: 900; color: #ffffff; display: flex; align-items: center; gap: 6px; }
+    .top-actions { display: flex; align-items: center; gap: 6px; }
     .nick-btn {
       background: rgba(255,255,255,0.16);
       border: 1px solid rgba(255,255,255,0.3);
       color: #ffffff;
-      padding: 6px 11px;
+      padding: 6px 10px;
       border-radius: 10px;
       font-size: 12px;
       font-weight: 800;
+      white-space: nowrap;
+    }
+    .sound-btn.muted {
+      background: rgba(239, 68, 68, 0.25);
+      border-color: #f87171;
+      color: #fecaca;
     }
 
     .wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
@@ -393,7 +400,10 @@
       <div class="app-title">
         <span>🕹️ Made by 민철 / 미니게임 오락실</span>
       </div>
-      <button type="button" id="btnShowLobbyTop" class="nick-btn">🏠 게임목록</button>
+      <div class="top-actions">
+        <button type="button" id="btnToggleSound" class="nick-btn sound-btn">🔊 소리 ON</button>
+        <button type="button" id="btnShowLobbyTop" class="nick-btn">🏠 게임목록</button>
+      </div>
     </div>
   </header>
 
@@ -444,6 +454,133 @@
   <div id="toastMsg" class="toast">복사되었습니다!</div>
 
   <script>
+    // ==================== Web Audio API 8비트 효과음 엔진 ====================
+    const SFX = (function() {
+      let ctx = null;
+      let enabled = localStorage.getItem("arcade_sound") !== "OFF";
+
+      function getCtx() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) ctx = new AudioCtx();
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, type, startTime, duration, vol, endFreq) {
+        const c = getCtx();
+        if (!c) return;
+        const osc = c.createOscillator();
+        const gain = c.createGain();
+        osc.type = type || "square";
+        osc.frequency.setValueAtTime(freq, startTime);
+        if (endFreq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
+        }
+        gain.gain.setValueAtTime(vol || 0.12, startTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
+        osc.connect(gain);
+        gain.connect(c.destination);
+        osc.start(startTime);
+        osc.stop(startTime + duration);
+      }
+
+      return {
+        isEnabled() { return enabled; },
+        toggle() {
+          enabled = !enabled;
+          localStorage.setItem("arcade_sound", enabled ? "ON" : "OFF");
+          if (enabled) this.click();
+          return enabled;
+        },
+        click() {
+          const c = getCtx(); if (!c) return;
+          tone(520, "sine", c.currentTime, 0.06, 0.1);
+        },
+        jump(isDouble) {
+          const c = getCtx(); if (!c) return;
+          const t = c.currentTime;
+          if (!isDouble) {
+            tone(240, "square", t, 0.14, 0.11, 560);
+          } else {
+            tone(380, "square", t, 0.14, 0.12, 780);
+          }
+        },
+        coin() {
+          const c = getCtx(); if (!c) return;
+          const t = c.currentTime;
+          tone(987.77, "sine", t, 0.07, 0.14);        // B5
+          tone(1318.51, "sine", t + 0.07, 0.18, 0.14); // E6
+        },
+        star() {
+          const c = getCtx(); if (!c) return;
+          const t = c.currentTime;
+          [523.25, 659.25, 783.99, 1046.5, 1318.51].forEach((f, i) => {
+            tone(f, "triangle", t + i * 0.055, 0.12, 0.15);
+          });
+        },
+        stomp() {
+          const c = getCtx(); if (!c) return;
+          const t = c.currentTime;
+          tone(180, "sawtooth", t, 0.08, 0.14, 80);
+          tone(440, "square", t + 0.06, 0.1, 0.12, 660);
+        },
+        jet() {
+          const c = getCtx(); if (!c) return;
+          tone(110 + Math.random() * 40, "sawtooth", c.currentTime, 0.05, 0.05, 70);
+        },
+        good() {
+          const c = getCtx(); if (!c) return;
+          const t = c.currentTime;
+          tone(587.33, "triangle", t, 0.07, 0.13);
+          tone(880, "triangle", t + 0.07, 0.12, 0.13);
+        },
+        bad() {
+          const c = getCtx(); if (!c) return;
+          const t = c.currentTime;
+          tone(200, "sawtooth", t, 0.14, 0.14, 110);
+          tone(140, "sawtooth", t + 0.12, 0.18, 0.14, 75);
+        },
+        clear() {
+          const c = getCtx(); if (!c) return;
+          const t = c.currentTime;
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((f, idx) => {
+            tone(f, "square", t + idx * 0.09, idx === 3 ? 0.28 : 0.09, 0.12);
+          });
+        },
+        gameover() {
+          const c = getCtx(); if (!c) return;
+          const t = c.currentTime;
+          const notes = [392.0, 349.23, 329.63, 261.63];
+          notes.forEach((f, idx) => {
+            tone(f, "triangle", t + idx * 0.11, idx === 3 ? 0.32 : 0.11, 0.15);
+          });
+        }
+      };
+    })();
+
+    const soundBtn = document.getElementById("btnToggleSound");
+    function updateSoundBtnUI() {
+      if (SFX.isEnabled()) {
+        soundBtn.textContent = "🔊 소리 ON";
+        soundBtn.classList.remove("muted");
+      } else {
+        soundBtn.textContent = "🔇 무음";
+        soundBtn.classList.add("muted");
+      }
+    }
+    updateSoundBtnUI();
+    soundBtn.addEventListener("click", () => {
+      const on = SFX.toggle();
+      updateSoundBtnUI();
+      showToast(on ? "🔊 효과음이 켜졌습니다." : "🔇 무음 모드로 전환되었습니다.");
+    });
+
     const GAMES = [
       // 신규 횡스크롤 액션 3종
       { id: "mario_run", category: "ACTION", isNew: true, icon: "🍄", name: "슈퍼 여행 러너", desc: "마리오풍 점프 액션! 물음표 블록 박치기 & 몬스터 밟기", unit: "점", sortDir: "DESC" },
@@ -488,6 +625,7 @@
     }
 
     function copyShareText(text) {
+      SFX.click();
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(text).then(() => showToast("✅ 복사되었습니다! 단톡방에 붙여넣기 하세요."));
       } else {
@@ -508,6 +646,7 @@
       if (!val) { showToast("닉네임을 입력해 주세요!"); return; }
       playerNick = val;
       localStorage.setItem("arcade_nick", playerNick);
+      SFX.good();
       showToast("👤 닉네임이 [" + playerNick + "]으로 저장되었습니다!");
       if (activeGameId) loadRanking(activeGameId);
     });
@@ -525,7 +664,6 @@
       return Math.round(score).toLocaleString() + game.unit;
     }
 
-    // 점수 저장 (브라우저 localStorage 기반)
     function saveRecord(gameId, nick, scoreVal, isSelf) {
       const game = GAMES.find(g => g.id === gameId);
       if (isSelf) {
@@ -553,7 +691,6 @@
       saveRecord(gameId, playerNick, scoreVal, true);
     }
 
-    // 순위표 불러오기
     function loadRanking(gameId) {
       const game = GAMES.find(g => g.id === gameId);
       const listEl = document.getElementById("rankList");
@@ -578,13 +715,13 @@
     }
 
     function deleteRankItem(gameId, nick) {
+      SFX.click();
       const listKey = "local_rank_" + gameId;
       const list = JSON.parse(localStorage.getItem(listKey) || "[]").filter(item => item.nick !== nick);
       localStorage.setItem(listKey, JSON.stringify(list));
       loadRanking(gameId);
     }
 
-    // 친구 기록 수동 추가
     document.getElementById("btnAddFriendScore").addEventListener("click", () => {
       if (!activeGameId) return;
       const fNick = document.getElementById("friendNickInput").value.trim();
@@ -593,13 +730,13 @@
         showToast("친구 닉네임과 점수 숫자를 모두 입력해 주세요!");
         return;
       }
+      SFX.good();
       saveRecord(activeGameId, fNick, Number(fScoreRaw), false);
       document.getElementById("friendNickInput").value = "";
       document.getElementById("friendScoreInput").value = "";
       showToast("✅ [" + fNick + "] 기록이 순위표에 추가되었습니다!");
     });
 
-    // 순위표 전체 복사
     document.getElementById("btnCopyRankBoard").addEventListener("click", () => {
       if (!activeGameId) return;
       const game = GAMES.find(g => g.id === activeGameId);
@@ -634,7 +771,6 @@
       </button>`;
     }
 
-    // 로비 렌더링
     function renderLobby() {
       clearAllTimers();
       activeGameId = null;
@@ -645,10 +781,11 @@
       document.getElementById("miniLobbyGrid").innerHTML = GAMES.filter(g => g.category === "MINI").map(makeTileHTML).join("");
     }
 
-    document.getElementById("btnBackLobby").addEventListener("click", renderLobby);
-    document.getElementById("btnShowLobbyTop").addEventListener("click", renderLobby);
+    document.getElementById("btnBackLobby").addEventListener("click", () => { SFX.click(); renderLobby(); });
+    document.getElementById("btnShowLobbyTop").addEventListener("click", () => { SFX.click(); renderLobby(); });
 
     function openGame(gameId) {
+      SFX.click();
       clearAllTimers();
       activeGameId = gameId;
       const game = GAMES.find(g => g.id === gameId);
@@ -766,6 +903,7 @@
       function doJump() {
         if (gameOver) return;
         if (player.jumps < 2) {
+          SFX.jump(player.jumps === 1);
           player.vy = player.jumps === 0 ? -10.5 : -9.2;
           player.jumps++;
         }
@@ -851,13 +989,17 @@
               if (b.type === "Q" && !b.used) {
                 b.used = true;
                 if (Math.random() < 0.25) {
+                  SFX.star();
                   player.starTimer = 300;
                   bonusScore += 150;
                   addPopup(b.x, b.y - 12, "⭐무적별 +150");
                 } else {
+                  SFX.coin();
                   bonusScore += 50;
                   addPopup(b.x, b.y - 12, "🪙+50");
                 }
+              } else {
+                SFX.click();
               }
             }
           }
@@ -867,6 +1009,7 @@
           if (!c.collected) {
             const dist = Math.hypot((player.x + player.w / 2) - c.x, (player.y + player.h / 2) - c.y);
             if (dist < 24) {
+              SFX.coin();
               c.collected = true;
               bonusScore += 30;
               addPopup(c.x, c.y, "+30");
@@ -883,10 +1026,12 @@
           const hitY = player.y + player.h > en.y && player.y < en.y + en.h;
           if (hitX && hitY) {
             if (player.starTimer > 0) {
+              SFX.stomp();
               en.alive = false;
               bonusScore += 100;
               addPopup(en.x, en.y - 10, "⭐격파 +100");
             } else if (prevY + player.h <= en.y + 12 && player.vy > 0) {
+              SFX.stomp();
               en.alive = false;
               player.vy = -8.5;
               player.jumps = 1;
@@ -985,6 +1130,7 @@
         ctx.restore();
 
         if (gameOver) {
+          SFX.gameover();
           submitScore("mario_run", score);
           const grade = score >= 1500 ? "👑 전설의 슈퍼 마리오!" : (score >= 700 ? "🍄 버섯왕국 에이스!" : "🏃 첫 모험 완주!");
           const shareMsg = `🍄 [슈퍼 여행 러너] ${playerNick} 점수: ${score}점 (${distM}m 돌파 / ${grade}) — 이 기록 깰 사람?`;
@@ -1029,6 +1175,7 @@
       function jump() {
         if (gameOver) return;
         if (runner.jumps < 2) {
+          SFX.jump(runner.jumps === 1);
           runner.vy = runner.jumps === 0 ? -10.8 : -9.4;
           runner.jumps++;
         }
@@ -1104,6 +1251,8 @@
           it.x -= gameSpeed;
           if (it.x < -30) { items.splice(j, 1); continue; }
           if (!it.taken && Math.hypot((runner.x + 15) - it.x, (runner.y + 17) - it.y) < 28) {
+            if (it.pts >= 150) SFX.star();
+            else SFX.coin();
             it.taken = true;
             itemPts += it.pts;
             showToast(it.emoji + " +" + it.pts + "점!");
@@ -1139,6 +1288,7 @@
         ctx.fillText("🏃‍♂️", runner.x + 15, runner.y + 28);
 
         if (gameOver) {
+          SFX.gameover();
           submitScore("travel_dash", totalScore);
           const grade = totalScore >= 1400 ? "✈️ 세계일주 마스터!" : (totalScore >= 700 ? "🛂 프로 여행러!" : "🧳 공항 출발 성공!");
           const shareMsg = `✈️ [후쿠오카·다낭 무한러닝] ${playerNick} 점수: ${totalScore}점 (${grade}) — 내 기록 넘길 사람?`;
@@ -1178,7 +1328,10 @@
       let tick = 0;
       let gameOver = false;
 
-      function setThrust(val) { thrusting = val; }
+      function setThrust(val) {
+        if (val && !thrusting && !gameOver) SFX.jet();
+        thrusting = val;
+      }
       const btn = document.getElementById("jpThrustBtn");
       [canvas, btn].forEach(el => {
         el.addEventListener("pointerdown", e => { e.preventDefault(); setThrust(true); });
@@ -1196,6 +1349,8 @@
       function loop() {
         if (gameOver) return;
         tick++;
+        if (thrusting && tick % 6 === 0) SFX.jet();
+
         const speed = Math.min(7.5, 3.8 + tick / 900);
         dist += speed * 0.25;
         const score = Math.floor(dist) * 2 + gemPts;
@@ -1241,6 +1396,8 @@
           g.x -= speed;
           if (g.x < -30) { gems.splice(j, 1); continue; }
           if (!g.taken && Math.hypot(ship.x - g.x, ship.y - g.y) < 28) {
+            if (g.pts >= 100) SFX.star();
+            else SFX.coin();
             g.taken = true;
             gemPts += g.pts;
           }
@@ -1278,6 +1435,7 @@
         ctx.fillText("🚀", ship.x, ship.y);
 
         if (gameOver) {
+          SFX.gameover();
           submitScore("jetpack_fly", score);
           const grade = score >= 1200 ? "🛸 은하계 파일럿!" : (score >= 600 ? "🚀 베테랑 조종사!" : "⭐ 첫 비행 완료!");
           const shareMsg = `🚀 [제트팩 비행 어드벤처] ${playerNick} 점수: ${score}점 (${grade}) — 이 기록 깰 사람?`;
@@ -1307,6 +1465,7 @@
 
       btn.onclick = () => {
         if (!running) {
+          SFX.good();
           running = true;
           startTime = performance.now();
           document.getElementById("tenResult").innerHTML = "";
@@ -1329,6 +1488,9 @@
           disp.textContent = finalSec.toFixed(2) + "초";
           btn.textContent = "다시 도전하기";
           btn.className = "big-action-btn";
+
+          if (diff <= 0.25) SFX.clear();
+          else SFX.gameover();
 
           let grade = "😅 시계 다시 보고 오세요!";
           if (diff === 0) grade = "👑 소름! 0.00초 완벽한 인간 원자시계!";
@@ -1361,6 +1523,7 @@
 
       btn.onclick = () => {
         if (stateMode === "IDLE" || stateMode === "DONE") {
+          SFX.click();
           stateMode = "WAITING";
           document.getElementById("refResult").innerHTML = "";
           disp.textContent = "🔴 빨간불... 기다리세요!";
@@ -1370,6 +1533,7 @@
 
           const delay = 1500 + Math.random() * 3000;
           waitTimer = setTimeout(() => {
+            SFX.good();
             stateMode = "GREEN";
             greenTime = performance.now();
             disp.textContent = "🟢 지금 터치!!";
@@ -1379,6 +1543,7 @@
           }, delay);
           activeTimers.push(waitTimer);
         } else if (stateMode === "WAITING") {
+          SFX.bad();
           clearTimeout(waitTimer);
           stateMode = "IDLE";
           disp.textContent = "⚠️ 부정출발 파울!";
@@ -1392,6 +1557,9 @@
           disp.style.color = "#38bdf8";
           btn.textContent = "한 번 더 도전";
           btn.className = "big-action-btn";
+
+          if (ms < 280) SFX.clear();
+          else SFX.coin();
 
           let grade = "🐢 여유로운 산책가";
           if (ms < 200) grade = "🏎️ F1 레이서급 초인 반사신경!";
@@ -1430,7 +1598,8 @@
         cell.className = "num-cell";
         cell.textContent = n;
         cell.onclick = () => {
-          if (n !== nextNum) return;
+          if (n !== nextNum) { SFX.bad(); return; }
+          SFX.coin();
           if (n === 1) {
             startT = performance.now();
             interval = setInterval(() => {
@@ -1444,6 +1613,7 @@
           if (nextNum <= 25) {
             document.getElementById("nextTargetNum").textContent = nextNum;
           } else {
+            SFX.clear();
             clearInterval(interval);
             const sec = Number(((performance.now() - startT) / 1000).toFixed(2));
             document.getElementById("nextTargetNum").textContent = "완료!";
@@ -1499,6 +1669,7 @@
 
       canvas.addEventListener("pointerdown", e => {
         if (gameOver || !canDrop) return;
+        SFX.click();
         const rect = canvas.getBoundingClientRect();
         const scaleX = canvas.width / rect.width;
         dropX = Math.max(30, Math.min(canvas.width - 30, (e.clientX - rect.left) * scaleX));
@@ -1549,6 +1720,8 @@
             if (dist < minDist && dist > 0) {
               if (a.lvl === b.lvl && a.lvl < LEVELS.length - 1) {
                 const newLvl = a.lvl + 1;
+                if (newLvl >= 5) SFX.star();
+                else SFX.coin();
                 score += LEVELS[newLvl].pts;
                 document.getElementById("mergeScore").textContent = score;
                 const nx = (a.x + b.x) / 2, ny = (a.y + b.y) / 2;
@@ -1583,6 +1756,7 @@
         });
 
         if (gameOver) {
+          SFX.gameover();
           submitScore("food_merge", score);
           const grade = score >= 1500 ? "👑 특상 오마카세 장인!" : (score >= 700 ? "🍣 미식 퍼즐 고수!" : "🍙 먹방 입문자!");
           const shareMsg = `🍣 [여행 먹방 합치기] ${playerNick} 점수: ${score}점 (${grade}) — 내 점수 넘길 수 있나?`;
@@ -1631,10 +1805,12 @@
           btn.onclick = () => {
             if (timeLeft <= 0) return;
             if (i === diffIdx) {
+              SFX.good();
               stage++;
               document.getElementById("cdStage").textContent = stage + "단계";
               renderBoard();
             } else {
+              SFX.bad();
               timeLeft = Math.max(0, timeLeft - 2);
               showToast("❌ 오답! -2초 감점");
             }
@@ -1648,6 +1824,7 @@
         timeLeft--;
         document.getElementById("cdTime").textContent = timeLeft + "초";
         if (timeLeft <= 0) {
+          SFX.clear();
           clearInterval(timer);
           const finalStage = stage - 1;
           submitScore("color_diff", finalStage);
@@ -1694,10 +1871,12 @@
           btn.onclick = () => {
             if (timeLeft <= 0) return;
             if (Number(btn.dataset.val) === ans) {
+              SFX.good();
               solved++;
               document.getElementById("mrScore").textContent = solved + "문제";
               nextQ();
             } else {
+              SFX.bad();
               showToast("❌ 땡! 다시 골라보세요");
             }
           };
@@ -1709,6 +1888,7 @@
         timeLeft--;
         document.getElementById("mrTime").textContent = timeLeft + "초";
         if (timeLeft <= 0) {
+          SFX.clear();
           clearInterval(timer);
           submitScore("math_rush", solved);
           const grade = solved >= 18 ? "🧠 인간 계산기 등극!" : (solved >= 12 ? "⚡ 두뇌 회전 최상위!" : "👏 암산 챌린지 완료!");
@@ -1742,9 +1922,9 @@
         hole.className = "mole-hole";
         hole.onclick = () => {
           if (timeLeft <= 0 || i !== activeIdx) return;
-          if (activeType === "GOLD") score += 10;
-          else if (activeType === "KING") score += 30;
-          else if (activeType === "BOMB") { score = Math.max(0, score - 20); showToast("💥 펑! 폭탄 터치 -20점"); }
+          if (activeType === "GOLD") { SFX.coin(); score += 10; }
+          else if (activeType === "KING") { SFX.star(); score += 30; }
+          else if (activeType === "BOMB") { SFX.bad(); score = Math.max(0, score - 20); showToast("💥 펑! 폭탄 터치 -20점"); }
           document.getElementById("mhScore").textContent = score + "점";
           activeIdx = -1;
           renderHoles();
@@ -1774,6 +1954,7 @@
         timeLeft--;
         document.getElementById("mhTime").textContent = timeLeft + "초";
         if (timeLeft <= 0) {
+          SFX.clear();
           clearInterval(popTimer);
           clearInterval(secTimer);
           activeIdx = -1;
@@ -1814,10 +1995,12 @@
         document.getElementById("hlCard").textContent = curCard;
 
         if (win) {
+          SFX.good();
           streak++;
           document.getElementById("hlStreak").textContent = streak;
           showToast("🎉 정답! " + streak + "연승 달성!");
         } else {
+          SFX.gameover();
           over = true;
           document.getElementById("hlBtns").style.display = "none";
           submitScore("high_low", streak);
