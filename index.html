@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>🏆 Made by 민철 / 미니게임 오락실</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      line-height: 1.45;
+      padding-bottom: 60px;
+      user-select: none;
+    }
+    button, input { font-family: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    /* 상단 헤더 */
+    .top-bar {
+      background: linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #1d4ed8 100%);
+      padding: 16px;
+      border-bottom: 3px solid #fbbf24;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .top-inner {
+      max-width: 680px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .app-title { font-size: 18px; font-weight: 900; color: #ffffff; display: flex; align-items: center; gap: 6px; }
+    .nick-btn {
+      background: rgba(255,255,255,0.16);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #ffffff;
+      padding: 6px 11px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .wrap { max-width: 680px; margin: 0 auto; padding: 16px; }
+
+    /* 닉네임 입력 바 */
+    .nick-bar {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .nick-input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #ffffff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .btn-save-nick {
+      background: #fbbf24;
+      color: #0f172a;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      white-space: nowrap;
+    }
+
+    /* 로비 게임 목록 그리드 (8종) */
+    .lobby-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 11px;
+    }
+    .game-tile {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      padding: 14px;
+      text-align: left;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.12s ease, border-color 0.15s ease;
+    }
+    .game-tile:active { transform: scale(0.97); }
+    .game-tile:hover { border-color: #60a5fa; }
+    .tile-icon { font-size: 28px; }
+    .tile-name { font-size: 15px; font-weight: 900; color: #f8fafc; margin-top: 2px; }
+    .tile-desc { font-size: 11.5px; color: #94a3b8; line-height: 1.35; }
+    .tile-best {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fbbf24;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 4px 8px;
+      border-radius: 7px;
+      margin-top: 4px;
+    }
+
+    /* 게임 플레이 화면 */
+    .play-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .btn-back {
+      background: #334155;
+      color: #ffffff;
+      padding: 8px 13px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .arena-card {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 18px;
+      padding: 20px 16px;
+      text-align: center;
+      margin-bottom: 16px;
+    }
+    .arena-title { font-size: 20px; font-weight: 900; color: #fbbf24; margin-bottom: 4px; }
+    .arena-rule { font-size: 12.5px; color: #cbd5e1; margin-bottom: 16px; }
+
+    .big-action-btn {
+      width: 100%;
+      padding: 18px;
+      border-radius: 14px;
+      font-size: 18px;
+      font-weight: 900;
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 6px 16px rgba(37, 99, 235, 0.35);
+    }
+    .big-action-btn:active { transform: scale(0.98); }
+    .big-action-btn.stop { background: #dc2626; box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35); }
+    .big-action-btn.ready { background: #059669; box-shadow: 0 6px 16px rgba(5, 150, 105, 0.35); }
+    .big-action-btn.wait { background: #b91c1c; }
+
+    /* 개별 게임 전용 스타일 */
+    .timer-display { font-size: 46px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 16px 0; color: #38bdf8; }
+    .grid-5x5 { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 340px; margin: 0 auto; }
+    .num-cell {
+      aspect-ratio: 1 / 1;
+      background: #334155;
+      color: #ffffff;
+      font-size: 18px;
+      font-weight: 900;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .num-cell.cleared { background: #0f172a; color: #334155; }
+    .color-grid { display: grid; gap: 6px; max-width: 340px; margin: 0 auto; }
+    .color-tile { aspect-ratio: 1 / 1; border-radius: 10px; }
+    .mole-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; max-width: 320px; margin: 0 auto; }
+    .mole-hole {
+      aspect-ratio: 1 / 1;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 16px;
+      font-size: 34px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-box {
+      width: 110px;
+      height: 150px;
+      margin: 12px auto;
+      background: #ffffff;
+      color: #0f172a;
+      border-radius: 14px;
+      font-size: 42px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+    }
+    .hl-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .math-q { font-size: 34px; font-weight: 900; color: #fbbf24; margin: 14px 0; }
+    .math-choices { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .choice-btn {
+      background: #334155;
+      color: #ffffff;
+      padding: 15px;
+      border-radius: 12px;
+      font-size: 20px;
+      font-weight: 900;
+    }
+    .choice-btn:active { background: #2563eb; }
+    canvas#mergeCanvas {
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      max-width: 100%;
+      touch-action: none;
+    }
+
+    /* 결과 및 카톡 공유 박스 */
+    .result-banner {
+      background: rgba(37, 99, 235, 0.2);
+      border: 1.5px solid #60a5fa;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 14px;
+    }
+    .res-grade { font-size: 16px; font-weight: 900; color: #fbbf24; }
+    .res-score { font-size: 22px; font-weight: 900; color: #ffffff; margin: 4px 0; }
+    .share-row { display: flex; gap: 8px; margin-top: 10px; }
+    .btn-kakao-share {
+      flex: 1;
+      background: #fbbf24;
+      color: #0f172a;
+      padding: 12px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 900;
+    }
+    .btn-retry {
+      background: #334155;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 800;
+    }
+
+    /* 내 기록 & 유저 기록 합산 랭킹 보드 */
+    .rank-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 16px;
+    }
+    .rank-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .rank-title { font-size: 15px; font-weight: 900; color: #fbbf24; }
+    .manual-add-row {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed #334155;
+    }
+    .manual-input {
+      background: #0f172a;
+      border: 1px solid #475569;
+      color: #ffffff;
+      padding: 7px 9px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .btn-add-score {
+      background: #2563eb;
+      color: #ffffff;
+      padding: 7px 11px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .rank-list { display: flex; flex-direction: column; gap: 6px; }
+    .rank-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      padding: 9px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+    }
+    .rank-medal { font-weight: 900; min-width: 28px; }
+    .rank-name { font-weight: 700; flex: 1; text-align: left; }
+    .rank-val { font-weight: 900; color: #38bdf8; }
+    .btn-del-rank {
+      color: #64748b;
+      font-size: 11px;
+      margin-left: 8px;
+      padding: 2px 5px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #fbbf24;
+      color: #0f172a;
+      padding: 11px 20px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 900;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.4);
+      z-index: 100;
+      display: none;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+
+  <header class="top-bar">
+    <div class="top-inner">
+      <div class="app-title">
+        <span>🕹️ Made by 민철 / 미니게임 오락실</span>
+      </div>
+      <button type="button" id="btnShowLobbyTop" class="nick-btn">🏠 게임목록</button>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- 플레이어 닉네임 설정 -->
+    <div class="nick-bar">
+      <span style="font-size:12.5px; font-weight:800; color:#cbd5e1; white-space:nowrap;">👤 내 닉네임:</span>
+      <input type="text" id="playerNickInput" maxlength="10" placeholder="예: 현민아빠, 태라, 로은" class="nick-input" />
+      <button type="button" id="btnSaveNick" class="btn-save-nick">저장</button>
+    </div>
+
+    <!-- 로비 화면 (8가지 게임 선택) -->
+    <section id="lobbyView">
+      <div style="font-size:13px; color:#94a3b8; margin-bottom:10px; font-weight:700;">
+        🎯 도전할 게임을 선택하세요! (최고 기록 달성 후 카톡 자랑하기 버튼으로 공유)
+      </div>
+      <div id="lobbyGrid" class="lobby-grid"></div>
+    </section>
+
+    <!-- 게임 플레이 & 랭킹 화면 -->
+    <section id="gameView" style="display:none;">
+      <div class="play-header">
+        <button type="button" id="btnBackLobby" class="btn-back">← 다른 게임 고르기</button>
+        <span id="currentGameBadge" style="font-size:12px; font-weight:800; color:#93c5fd;"></span>
+      </div>
+
+      <div class="arena-card" id="arenaContainer"></div>
+
+      <div class="rank-card">
+        <div class="rank-head">
+          <div class="rank-title" id="rankBoardTitle">🏆 순위표</div>
+          <button type="button" id="btnCopyRankBoard" style="font-size:11px; font-weight:800; color:#fbbf24;">📋 순위표 복사</button>
+        </div>
+        <div style="font-size:11.5px; color:#94a3b8; margin-bottom:8px;">
+          내 기록은 자동 저장되며, 단톡방에서 공유받은 친구 기록도 아래에 직접 추가해 순위를 매길 수 있습니다.
+        </div>
+        <div class="manual-add-row">
+          <input type="text" id="friendNickInput" placeholder="친구 닉네임" class="manual-input" style="width:36%;" />
+          <input type="number" id="friendScoreInput" step="any" placeholder="점수/기록 숫자" class="manual-input" style="flex:1;" />
+          <button type="button" id="btnAddFriendScore" class="btn-add-score">+ 기록 추가</button>
+        </div>
+        <div id="rankList" class="rank-list"></div>
+      </div>
+    </section>
+  </main>
+
+  <div id="toastMsg" class="toast">복사되었습니다!</div>
+
+  <script>
+    const GAMES = [
+      { id: "ten_sec", icon: "⏱️", name: "딱 10.00초 맞추기", desc: "3초 뒤 가려지는 시계! 머릿속 박자로 정확히 10초 정지", unit: "초 오차", sortDir: "ASC" },
+      { id: "reflex", icon: "⚡", name: "초록불을 잡아라!", desc: "빨간불이 초록불로 바뀌는 찰나의 순간 광속 터치", unit: "ms", sortDir: "ASC" },
+      { id: "one_to_25", icon: "🧠", name: "1 to 25 스피드 터치", desc: "뒤섞인 1~25 숫자를 순서대로 가장 빠르게 터치", unit: "초", sortDir: "ASC" },
+      { id: "food_merge", icon: "🍣", name: "여행 먹방 합치기", desc: "주먹밥→라멘→초밥! 같은 음식을 합쳐 최고 점수 도전", unit: "점", sortDir: "DESC" },
+      { id: "color_diff", icon: "🎨", name: "다른 색깔 찾기", desc: "30초 동안 미세하게 다른 색깔 타일 한 개 찾아내기", unit: "단계", sortDir: "DESC" },
+      { id: "math_rush", icon: "🧮", name: "20초 암산 챌린지", desc: "제한시간 20초! 사칙연산 문제를 연속으로 빠르게 풀기", unit: "문제", sortDir: "DESC" },
+      { id: "mole_hit", icon: "🔨", name: "복주머니·두더지 잡기", desc: "20초 동안 튀어나오는 복주머니는 잡고 폭탄은 피하기!", unit: "점", sortDir: "DESC" },
+      { id: "high_low", icon: "🃏", name: "하이로우 카드 예측", desc: "다음 카드가 높을지(HIGH) 낮을지(LOW) 연속 맞히기", unit: "연승", sortDir: "DESC" }
+    ];
+
+    let playerNick = localStorage.getItem("arcade_nick") || ("유저" + Math.floor(100 + Math.random() * 899));
+    document.getElementById("playerNickInput").value = playerNick;
+
+    let activeGameId = null;
+    let activeTimers = [];
+    let activeAnimFrame = null;
+
+    function clearAllTimers() {
+      activeTimers.forEach(t => { clearInterval(t); clearTimeout(t); });
+      activeTimers = [];
+      if (activeAnimFrame) { cancelAnimationFrame(activeAnimFrame); activeAnimFrame = null; }
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = msg;
+      el.classList.add("show");
+      setTimeout(() => el.classList.remove("show"), 2300);
+    }
+
+    function copyShareText(text) {
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(() => showToast("✅ 복사되었습니다! 단톡방에 붙여넣기 하세요."));
+      } else {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        showToast("✅ 복사되었습니다! 단톡방에 붙여넣기 하세요.");
+      }
+    }
+
+    document.getElementById("btnSaveNick").addEventListener("click", () => {
+      const val = document.getElementById("playerNickInput").value.trim();
+      if (!val) { showToast("닉네임을 입력해 주세요!"); return; }
+      playerNick = val;
+      localStorage.setItem("arcade_nick", playerNick);
+      showToast("👤 닉네임이 [" + playerNick + "]으로 저장되었습니다!");
+      if (activeGameId) loadRanking(activeGameId);
+    });
+
+    function getLocalBest(gameId) {
+      const raw = localStorage.getItem("best_" + gameId);
+      return raw !== null ? Number(raw) : null;
+    }
+
+    function formatScore(game, score) {
+      if (score === null || score === undefined) return "도전 전";
+      if (game.id === "ten_sec") return score.toFixed(2) + "초 오차";
+      if (game.id === "reflex") return Math.round(score) + "ms";
+      if (game.id === "one_to_25") return score.toFixed(2) + "초";
+      return Math.round(score).toLocaleString() + game.unit;
+    }
+
+    // 점수 저장 (브라우저 localStorage 기반)
+    function saveRecord(gameId, nick, scoreVal, isSelf) {
+      const game = GAMES.find(g => g.id === gameId);
+      if (isSelf) {
+        const prev = getLocalBest(gameId);
+        const isBetter = (prev === null) || (game.sortDir === "ASC" ? scoreVal < prev : scoreVal > prev);
+        if (isBetter) {
+          localStorage.setItem("best_" + gameId, String(scoreVal));
+        }
+      }
+
+      const listKey = "local_rank_" + gameId;
+      const list = JSON.parse(localStorage.getItem(listKey) || "[]");
+      const idx = list.findIndex(item => item.nick === nick);
+      if (idx >= 0) {
+        const better = game.sortDir === "ASC" ? scoreVal < list[idx].score : scoreVal > list[idx].score;
+        if (better) list[idx].score = scoreVal;
+      } else {
+        list.push({ nick: nick, score: scoreVal });
+      }
+      localStorage.setItem(listKey, JSON.stringify(list));
+      if (activeGameId === gameId) loadRanking(gameId);
+    }
+
+    function submitScore(gameId, scoreVal) {
+      saveRecord(gameId, playerNick, scoreVal, true);
+    }
+
+    // 순위표 불러오기
+    function loadRanking(gameId) {
+      const game = GAMES.find(g => g.id === gameId);
+      const listEl = document.getElementById("rankList");
+      document.getElementById("rankBoardTitle").textContent = "🏆 [" + game.name + "] 순위표";
+
+      const items = JSON.parse(localStorage.getItem("local_rank_" + gameId) || "[]");
+      if (items.length === 0) {
+        listEl.innerHTML = '<div style="text-align:center; padding:16px; color:#64748b; font-size:12.5px;">아직 등록된 기록이 없습니다. 첫 번째 1등에 도전하세요!</div>';
+        return;
+      }
+      items.sort((a, b) => game.sortDir === "ASC" ? a.score - b.score : b.score - a.score);
+      const medals = ["🥇", "🥈", "🥉"];
+      listEl.innerHTML = items.map((row, idx) => {
+        const isMe = row.nick === playerNick;
+        return `<div class="rank-row" style="${isMe ? 'border:1px solid #fbbf24;' : ''}">
+          <span class="rank-medal">${medals[idx] || (idx + 1) + "위"}</span>
+          <span class="rank-name">${row.nick} ${isMe ? '<span style="color:#fbbf24; font-size:11px;">(나)</span>' : ''}</span>
+          <span class="rank-val">${formatScore(game, row.score)}</span>
+          <button type="button" class="btn-del-rank" onclick="deleteRankItem('${gameId}', '${row.nick.replace(/'/g, "\\'")}')">✕</button>
+        </div>`;
+      }).join("");
+    }
+
+    function deleteRankItem(gameId, nick) {
+      const listKey = "local_rank_" + gameId;
+      const list = JSON.parse(localStorage.getItem(listKey) || "[]").filter(item => item.nick !== nick);
+      localStorage.setItem(listKey, JSON.stringify(list));
+      loadRanking(gameId);
+    }
+
+    // 친구 기록 수동 추가
+    document.getElementById("btnAddFriendScore").addEventListener("click", () => {
+      if (!activeGameId) return;
+      const fNick = document.getElementById("friendNickInput").value.trim();
+      const fScoreRaw = document.getElementById("friendScoreInput").value.trim();
+      if (!fNick || fScoreRaw === "") {
+        showToast("친구 닉네임과 점수 숫자를 모두 입력해 주세요!");
+        return;
+      }
+      saveRecord(activeGameId, fNick, Number(fScoreRaw), false);
+      document.getElementById("friendNickInput").value = "";
+      document.getElementById("friendScoreInput").value = "";
+      showToast("✅ [" + fNick + "] 기록이 순위표에 추가되었습니다!");
+    });
+
+    // 순위표 전체 복사
+    document.getElementById("btnCopyRankBoard").addEventListener("click", () => {
+      if (!activeGameId) return;
+      const game = GAMES.find(g => g.id === activeGameId);
+      const items = JSON.parse(localStorage.getItem("local_rank_" + activeGameId) || "[]");
+      if (items.length === 0) {
+        showToast("복사할 순위 기록이 없습니다.");
+        return;
+      }
+      items.sort((a, b) => game.sortDir === "ASC" ? a.score - b.score : b.score - a.score);
+      const lines = [`🏆 [${game.icon} ${game.name} 순위표]`, "──────────────────"];
+      items.forEach((it, i) => {
+        lines.push(`${i + 1}위. ${it.nick} — ${formatScore(game, it.score)}`);
+      });
+      lines.push("──────────────────");
+      lines.push("다음 도전자 누구?! 🔥");
+      copyShareText(lines.join("\n"));
+    });
+
+    // 로비 렌더링
+    function renderLobby() {
+      clearAllTimers();
+      activeGameId = null;
+      document.getElementById("lobbyView").style.display = "block";
+      document.getElementById("gameView").style.display = "none";
+
+      const grid = document.getElementById("lobbyGrid");
+      grid.innerHTML = GAMES.map(g => {
+        const best = getLocalBest(g.id);
+        return `<button type="button" class="game-tile" onclick="openGame('${g.id}')">
+          <div>
+            <div class="tile-icon">${g.icon}</div>
+            <div class="tile-name">${g.name}</div>
+            <div class="tile-desc">${g.desc}</div>
+          </div>
+          <div class="tile-best">내 최고: ${formatScore(g, best)}</div>
+        </button>`;
+      }).join("");
+    }
+
+    document.getElementById("btnBackLobby").addEventListener("click", renderLobby);
+    document.getElementById("btnShowLobbyTop").addEventListener("click", renderLobby);
+
+    function openGame(gameId) {
+      clearAllTimers();
+      activeGameId = gameId;
+      const game = GAMES.find(g => g.id === gameId);
+      document.getElementById("lobbyView").style.display = "none";
+      document.getElementById("gameView").style.display = "block";
+      document.getElementById("currentGameBadge").textContent = game.icon + " " + game.name;
+      loadRanking(gameId);
+
+      if (gameId === "ten_sec") initTenSecGame();
+      else if (gameId === "reflex") initReflexGame();
+      else if (gameId === "one_to_25") initOneTo25Game();
+      else if (gameId === "food_merge") initFoodMergeGame();
+      else if (gameId === "color_diff") initColorDiffGame();
+      else if (gameId === "math_rush") initMathRushGame();
+      else if (gameId === "mole_hit") initMoleHitGame();
+      else if (gameId === "high_low") initHighLowGame();
+    }
+
+    function renderResultBox(gameId, gradeText, scoreText, shareMessage, retryFnName) {
+      return `<div class="result-banner">
+        <div class="res-grade">${gradeText}</div>
+        <div class="res-score">${scoreText}</div>
+        <div class="share-row">
+          <button type="button" class="btn-kakao-share" onclick="copyShareText(${JSON.stringify(shareMessage).replace(/"/g, '&quot;')})">💬 기록 자랑하기 복사</button>
+          <button type="button" class="btn-retry" onclick="${retryFnName}()">다시 도전</button>
+        </div>
+      </div>`;
+    }
+
+    // ==================== 1. 딱 10.00초 맞추기 ====================
+    function initTenSecGame() {
+      const box = document.getElementById("arenaContainer");
+      let startTime = 0, running = false, timerId = null;
+
+      box.innerHTML = `
+        <div class="arena-title">⏱️ 딱 10.00초 맞추기</div>
+        <div class="arena-rule">시작 후 3초가 지나면 숫자가 숨겨집니다. 정확히 10.00초에 멈추세요!</div>
+        <div id="tenDisplay" class="timer-display">0.00초</div>
+        <button type="button" id="tenBtn" class="big-action-btn">시작하기</button>
+        <div id="tenResult"></div>
+      `;
+
+      const disp = document.getElementById("tenDisplay");
+      const btn = document.getElementById("tenBtn");
+
+      btn.onclick = () => {
+        if (!running) {
+          running = true;
+          startTime = performance.now();
+          document.getElementById("tenResult").innerHTML = "";
+          btn.textContent = "지금 멈추기! (STOP)";
+          btn.className = "big-action-btn stop";
+          timerId = setInterval(() => {
+            const elapsed = (performance.now() - startTime) / 1000;
+            if (elapsed < 3.0) {
+              disp.textContent = elapsed.toFixed(2) + "초";
+            } else {
+              disp.textContent = "🙈 ??.??초";
+            }
+          }, 30);
+          activeTimers.push(timerId);
+        } else {
+          running = false;
+          clearInterval(timerId);
+          const finalSec = (performance.now() - startTime) / 1000;
+          const diff = Math.abs(10.0 - finalSec);
+          disp.textContent = finalSec.toFixed(2) + "초";
+          btn.textContent = "다시 도전하기";
+          btn.className = "big-action-btn";
+
+          let grade = "😅 시계 다시 보고 오세요!";
+          if (diff === 0) grade = "👑 소름! 0.00초 완벽한 인간 원자시계!";
+          else if (diff <= 0.05) grade = "🔥 신들린 감각! 인간 시계 등극";
+          else if (diff <= 0.20) grade = "👏 엄청난 박자 감각! 상위 5%";
+          else if (diff <= 0.50) grade = "👍 아깝다! 조금만 더 집중하면 1등";
+
+          submitScore("ten_sec", Number(diff.toFixed(2)));
+          const shareMsg = `⏱️ [딱 10.00초 맞추기] ${playerNick}의 기록: ${finalSec.toFixed(2)}초 (오차 ${diff.toFixed(2)}초 / ${grade}) — 이 기록 깰 사람?`;
+          document.getElementById("tenResult").innerHTML = renderResultBox("ten_sec", grade, `기록: ${finalSec.toFixed(2)}초 (오차 ${diff.toFixed(2)}초)`, shareMsg, "initTenSecGame");
+        }
+      };
+    }
+
+    // ==================== 2. 초록불을 잡아라! ====================
+    function initReflexGame() {
+      const box = document.getElementById("arenaContainer");
+      let stateMode = "IDLE", greenTime = 0, waitTimer = null;
+
+      box.innerHTML = `
+        <div class="arena-title">⚡ 초록불을 잡아라!</div>
+        <div class="arena-rule">빨간불이 초록불로 바뀌는 순간 최대한 빠르게 터치하세요!</div>
+        <div id="refDisplay" class="timer-display" style="font-size:32px;">대기 중</div>
+        <button type="button" id="refBtn" class="big-action-btn">테스트 시작</button>
+        <div id="refResult"></div>
+      `;
+
+      const disp = document.getElementById("refDisplay");
+      const btn = document.getElementById("refBtn");
+
+      btn.onclick = () => {
+        if (stateMode === "IDLE" || stateMode === "DONE") {
+          stateMode = "WAITING";
+          document.getElementById("refResult").innerHTML = "";
+          disp.textContent = "🔴 빨간불... 기다리세요!";
+          disp.style.color = "#f87171";
+          btn.textContent = "초록불이 되면 누르세요!";
+          btn.className = "big-action-btn wait";
+
+          const delay = 1500 + Math.random() * 3000;
+          waitTimer = setTimeout(() => {
+            stateMode = "GREEN";
+            greenTime = performance.now();
+            disp.textContent = "🟢 지금 터치!!";
+            disp.style.color = "#34d399";
+            btn.textContent = "터치!! (CLICK!)";
+            btn.className = "big-action-btn ready";
+          }, delay);
+          activeTimers.push(waitTimer);
+        } else if (stateMode === "WAITING") {
+          clearTimeout(waitTimer);
+          stateMode = "IDLE";
+          disp.textContent = "⚠️ 부정출발 파울!";
+          disp.style.color = "#fbbf24";
+          btn.textContent = "다시 시작하기";
+          btn.className = "big-action-btn";
+        } else if (stateMode === "GREEN") {
+          const ms = Math.round(performance.now() - greenTime);
+          stateMode = "DONE";
+          disp.textContent = ms + " ms";
+          disp.style.color = "#38bdf8";
+          btn.textContent = "한 번 더 도전";
+          btn.className = "big-action-btn";
+
+          let grade = "🐢 여유로운 산책가";
+          if (ms < 200) grade = "🏎️ F1 레이서급 초인 반사신경!";
+          else if (ms < 250) grade = "🐆 치타급 순발력! 상위 5%";
+          else if (ms < 320) grade = "⚡ 평균 이상 빠른 반사신경";
+
+          submitScore("reflex", ms);
+          const shareMsg = `⚡ [초록불 반사신경 테스트] ${playerNick} 기록: ${ms}ms (${grade}) — 다들 몇 ms 나옴?`;
+          document.getElementById("refResult").innerHTML = renderResultBox("reflex", grade, `반응속도: ${ms}ms (${(ms/1000).toFixed(3)}초)`, shareMsg, "initReflexGame");
+        }
+      };
+    }
+
+    // ==================== 3. 1 to 25 스피드 터치 ====================
+    function initOneTo25Game() {
+      const box = document.getElementById("arenaContainer");
+      let nextNum = 1, startT = 0, interval = null;
+
+      const nums = Array.from({ length: 25 }, (_, i) => i + 1).sort(() => Math.random() - 0.5);
+
+      box.innerHTML = `
+        <div class="arena-title">🧠 1 to 25 스피드 터치</div>
+        <div class="arena-rule">1부터 25까지 순서대로 가장 빠르게 터치하세요!</div>
+        <div style="display:flex; justify-content:space-around; margin-bottom:10px; font-weight:900;">
+          <span>다음 숫자: <strong id="nextTargetNum" style="color:#fbbf24; font-size:20px;">1</strong></span>
+          <span>경과: <strong id="o25Timer" style="color:#38bdf8; font-size:20px;">0.00초</strong></span>
+        </div>
+        <div id="o25Grid" class="grid-5x5"></div>
+        <div id="o25Result"></div>
+      `;
+
+      const grid = document.getElementById("o25Grid");
+      nums.forEach(n => {
+        const cell = document.createElement("button");
+        cell.type = "button";
+        cell.className = "num-cell";
+        cell.textContent = n;
+        cell.onclick = () => {
+          if (n !== nextNum) return;
+          if (n === 1) {
+            startT = performance.now();
+            interval = setInterval(() => {
+              document.getElementById("o25Timer").textContent = ((performance.now() - startT) / 1000).toFixed(2) + "초";
+            }, 40);
+            activeTimers.push(interval);
+          }
+          cell.classList.add("cleared");
+          cell.textContent = "";
+          nextNum++;
+          if (nextNum <= 25) {
+            document.getElementById("nextTargetNum").textContent = nextNum;
+          } else {
+            clearInterval(interval);
+            const sec = Number(((performance.now() - startT) / 1000).toFixed(2));
+            document.getElementById("nextTargetNum").textContent = "완료!";
+            document.getElementById("o25Timer").textContent = sec.toFixed(2) + "초";
+
+            let grade = "👍 완주 성공!";
+            if (sec < 14) grade = "🚀 프로게이머급 동체시력!";
+            else if (sec < 18) grade = "🔥 상위 5% 초고속 터치!";
+            else if (sec < 24) grade = "👏 준수한 순발력!";
+
+            submitScore("one_to_25", sec);
+            const shareMsg = `🧠 [1 to 25 스피드 터치] ${playerNick} 클리어: ${sec.toFixed(2)}초 (${grade}) — 이 기록 깰 사람?`;
+            document.getElementById("o25Result").innerHTML = renderResultBox("one_to_25", grade, `클리어 기록: ${sec.toFixed(2)}초`, shareMsg, "initOneTo25Game");
+          }
+        };
+        grid.appendChild(cell);
+      });
+    }
+
+    // ==================== 4. 여행 먹방 합치기 (수박게임 스타일) ====================
+    function initFoodMergeGame() {
+      const box = document.getElementById("arenaContainer");
+      box.innerHTML = `
+        <div class="arena-title">🍣 여행 먹방 합치기 퍼즐</div>
+        <div class="arena-rule">화면 좌우를 터치해 떨어뜨리고 같은 음식을 합치세요! (🍙→🥟→🍜→🍤→🍱→🍣→👑)</div>
+        <div style="font-size:18px; font-weight:900; color:#fbbf24; margin-bottom:8px;">점수: <span id="mergeScore">0</span>점</div>
+        <canvas id="mergeCanvas" width="320" height="380"></canvas>
+        <div id="mergeResult"></div>
+      `;
+
+      const canvas = document.getElementById("mergeCanvas");
+      const ctx = canvas.getContext("2d");
+      const LEVELS = [
+        { emoji: "🍙", r: 16, pts: 10, color: "#f8fafc" },
+        { emoji: "🥟", r: 22, pts: 25, color: "#fef08a" },
+        { emoji: "🍜", r: 29, pts: 50, color: "#fed7aa" },
+        { emoji: "🍤", r: 36, pts: 100, color: "#fecaca" },
+        { emoji: "🍱", r: 44, pts: 200, color: "#bbf7d0" },
+        { emoji: "🍣", r: 53, pts: 400, color: "#bfdbfe" },
+        { emoji: "👑", r: 64, pts: 1000, color: "#ddd6fe" }
+      ];
+
+      let balls = [];
+      let score = 0;
+      let curLevel = 0;
+      let dropX = 160;
+      let canDrop = true;
+      let gameOver = false;
+
+      function spawnBall(x, y, lvl) {
+        balls.push({ x, y, vx: 0, vy: 0, lvl, r: LEVELS[lvl].r });
+      }
+
+      canvas.addEventListener("pointerdown", e => {
+        if (gameOver || !canDrop) return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        dropX = Math.max(30, Math.min(canvas.width - 30, (e.clientX - rect.left) * scaleX));
+        spawnBall(dropX, 45, curLevel);
+        curLevel = Math.floor(Math.random() * 3);
+        canDrop = false;
+        setTimeout(() => { canDrop = true; }, 450);
+      });
+
+      function step() {
+        if (gameOver) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        ctx.strokeStyle = "#ef4444";
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(0, 75);
+        ctx.lineTo(canvas.width, 75);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        if (canDrop) {
+          ctx.font = "26px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(LEVELS[curLevel].emoji, dropX, 32);
+        }
+
+        for (let i = 0; i < balls.length; i++) {
+          const b = balls[i];
+          b.vy += 0.35;
+          b.x += b.vx;
+          b.y += b.vy;
+          b.vx *= 0.98;
+
+          if (b.x - b.r < 0) { b.x = b.r; b.vx *= -0.4; }
+          if (b.x + b.r > canvas.width) { b.x = canvas.width - b.r; b.vx *= -0.4; }
+          if (b.y + b.r > canvas.height) { b.y = canvas.height - b.r; b.vy *= -0.3; }
+        }
+
+        for (let i = 0; i < balls.length; i++) {
+          for (let j = i + 1; j < balls.length; j++) {
+            const a = balls[i], b = balls[j];
+            if (!a || !b) continue;
+            const dx = b.x - a.x, dy = b.y - a.y;
+            const dist = Math.hypot(dx, dy);
+            const minDist = a.r + b.r;
+            if (dist < minDist && dist > 0) {
+              if (a.lvl === b.lvl && a.lvl < LEVELS.length - 1) {
+                const newLvl = a.lvl + 1;
+                score += LEVELS[newLvl].pts;
+                document.getElementById("mergeScore").textContent = score;
+                const nx = (a.x + b.x) / 2, ny = (a.y + b.y) / 2;
+                balls.splice(j, 1);
+                balls.splice(i, 1);
+                spawnBall(nx, ny, newLvl);
+                i--;
+                break;
+              } else {
+                const overlap = (minDist - dist) * 0.5;
+                const nx = dx / dist, ny = dy / dist;
+                a.x -= nx * overlap; a.y -= ny * overlap;
+                b.x += nx * overlap; b.y += ny * overlap;
+              }
+            }
+          }
+        }
+
+        balls.forEach(b => {
+          ctx.beginPath();
+          ctx.arc(b.x, b.y, b.r, 0, Math.PI * 2);
+          ctx.fillStyle = LEVELS[b.lvl].color;
+          ctx.fill();
+          ctx.font = Math.round(b.r * 1.15) + "px sans-serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(LEVELS[b.lvl].emoji, b.x, b.y + 2);
+
+          if (b.y - b.r < 75 && Math.abs(b.vy) < 0.4 && b.y > 55) {
+            gameOver = true;
+          }
+        });
+
+        if (gameOver) {
+          submitScore("food_merge", score);
+          const grade = score >= 1500 ? "👑 특상 오마카세 장인!" : (score >= 700 ? "🍣 미식 퍼즐 고수!" : "🍙 먹방 입문자!");
+          const shareMsg = `🍣 [여행 먹방 합치기] ${playerNick} 점수: ${score}점 (${grade}) — 내 점수 넘길 수 있나?`;
+          document.getElementById("mergeResult").innerHTML = renderResultBox("food_merge", grade, `최종 점수: ${score}점`, shareMsg, "initFoodMergeGame");
+          return;
+        }
+        activeAnimFrame = requestAnimationFrame(step);
+      }
+      activeAnimFrame = requestAnimationFrame(step);
+    }
+
+    // ==================== 5. 다른 색깔 찾기 ====================
+    function initColorDiffGame() {
+      const box = document.getElementById("arenaContainer");
+      let stage = 1, timeLeft = 30, timer = null;
+
+      box.innerHTML = `
+        <div class="arena-title">🎨 다른 색깔 찾기</div>
+        <div class="arena-rule">30초 동안 색깔이 미세하게 다른 타일 한 개를 찾으세요!</div>
+        <div style="display:flex; justify-content:space-around; margin-bottom:10px; font-weight:900;">
+          <span>단계: <strong id="cdStage" style="color:#fbbf24; font-size:20px;">1단계</strong></span>
+          <span>남은시간: <strong id="cdTime" style="color:#f87171; font-size:20px;">30초</strong></span>
+        </div>
+        <div id="cdGrid" class="color-grid"></div>
+        <div id="cdResult"></div>
+      `;
+
+      function renderBoard() {
+        const size = Math.min(6, Math.floor((stage + 3) / 2));
+        const total = size * size;
+        const diffIdx = Math.floor(Math.random() * total);
+        const h = Math.floor(Math.random() * 360);
+        const s = 65;
+        const l = 50;
+        const deltaL = Math.max(4, 24 - stage * 1.4);
+
+        const grid = document.getElementById("cdGrid");
+        grid.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+        grid.innerHTML = "";
+
+        for (let i = 0; i < total; i++) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "color-tile";
+          btn.style.backgroundColor = `hsl(${h}, ${s}%, ${i === diffIdx ? l + deltaL : l}%)`;
+          btn.onclick = () => {
+            if (timeLeft <= 0) return;
+            if (i === diffIdx) {
+              stage++;
+              document.getElementById("cdStage").textContent = stage + "단계";
+              renderBoard();
+            } else {
+              timeLeft = Math.max(0, timeLeft - 2);
+              showToast("❌ 오답! -2초 감점");
+            }
+          };
+          grid.appendChild(btn);
+        }
+      }
+
+      renderBoard();
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("cdTime").textContent = timeLeft + "초";
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          const finalStage = stage - 1;
+          submitScore("color_diff", finalStage);
+          const grade = finalStage >= 18 ? "🦅 매의 눈 보유자!" : (finalStage >= 12 ? "🎨 디자이너급 색감!" : "👀 좋은 눈썰미!");
+          const shareMsg = `🎨 [다른 색깔 찾기] ${playerNick} 기록: ${finalStage}단계 돌파 (${grade}) — 몇 단계까지 갈 수 있나?`;
+          document.getElementById("cdResult").innerHTML = renderResultBox("color_diff", grade, `최종 기록: ${finalStage}단계`, shareMsg, "initColorDiffGame");
+        }
+      }, 1000);
+      activeTimers.push(timer);
+    }
+
+    // ==================== 6. 20초 암산 챌린지 ====================
+    function initMathRushGame() {
+      const box = document.getElementById("arenaContainer");
+      let solved = 0, timeLeft = 20, ans = 0, timer = null;
+
+      box.innerHTML = `
+        <div class="arena-title">🧮 20초 암산 챌린지</div>
+        <div class="arena-rule">제한시간 20초 동안 정답을 최대한 많이 맞히세요!</div>
+        <div style="display:flex; justify-content:space-around; font-weight:900;">
+          <span>정답 수: <strong id="mrScore" style="color:#fbbf24; font-size:20px;">0문제</strong></span>
+          <span>남은시간: <strong id="mrTime" style="color:#f87171; font-size:20px;">20초</strong></span>
+        </div>
+        <div id="mrQuestion" class="math-q">12 + 15 = ?</div>
+        <div id="mrChoices" class="math-choices"></div>
+        <div id="mrResult"></div>
+      `;
+
+      function nextQ() {
+        const a = Math.floor(6 + Math.random() * 25);
+        const b = Math.floor(4 + Math.random() * 20);
+        const isPlus = Math.random() > 0.35;
+        ans = isPlus ? (a + b) : (Math.max(a, b) - Math.min(a, b));
+        document.getElementById("mrQuestion").textContent = isPlus ? `${a} + ${b} = ?` : `${Math.max(a, b)} - ${Math.min(a, b)} = ?`;
+
+        const set = new Set([ans]);
+        while (set.size < 4) {
+          set.add(Math.max(1, ans + Math.floor(Math.random() * 11) - 5));
+        }
+        const choices = Array.from(set).sort(() => Math.random() - 0.5);
+        const wrap = document.getElementById("mrChoices");
+        wrap.innerHTML = choices.map(c => `<button type="button" class="choice-btn" data-val="${c}">${c}</button>`).join("");
+        wrap.querySelectorAll(".choice-btn").forEach(btn => {
+          btn.onclick = () => {
+            if (timeLeft <= 0) return;
+            if (Number(btn.dataset.val) === ans) {
+              solved++;
+              document.getElementById("mrScore").textContent = solved + "문제";
+              nextQ();
+            } else {
+              showToast("❌ 땡! 다시 골라보세요");
+            }
+          };
+        });
+      }
+
+      nextQ();
+      timer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("mrTime").textContent = timeLeft + "초";
+        if (timeLeft <= 0) {
+          clearInterval(timer);
+          submitScore("math_rush", solved);
+          const grade = solved >= 18 ? "🧠 인간 계산기 등극!" : (solved >= 12 ? "⚡ 두뇌 회전 최상위!" : "👏 암산 챌린지 완료!");
+          const shareMsg = `🧮 [20초 암산 챌린지] ${playerNick} 기록: ${solved}문제 정답 (${grade}) — 20초에 몇 문제 가능?`;
+          document.getElementById("mrResult").innerHTML = renderResultBox("math_rush", grade, `20초 기록: ${solved}문제 정답`, shareMsg, "initMathRushGame");
+        }
+      }, 1000);
+      activeTimers.push(timer);
+    }
+
+    // ==================== 7. 복주머니·두더지 잡기 ====================
+    function initMoleHitGame() {
+      const box = document.getElementById("arenaContainer");
+      let score = 0, timeLeft = 20, activeIdx = -1, activeType = "GOLD", popTimer = null, secTimer = null;
+
+      box.innerHTML = `
+        <div class="arena-title">🔨 복주머니·두더지 잡기</div>
+        <div class="arena-rule">💰 복주머니(+10점), 👑 황금왕관(+30점)은 잡고 💣 폭탄(-20점)은 피하세요!</div>
+        <div style="display:flex; justify-content:space-around; margin-bottom:10px; font-weight:900;">
+          <span>점수: <strong id="mhScore" style="color:#fbbf24; font-size:20px;">0점</strong></span>
+          <span>남은시간: <strong id="mhTime" style="color:#f87171; font-size:20px;">20초</strong></span>
+        </div>
+        <div id="mhGrid" class="mole-grid"></div>
+        <div id="mhResult"></div>
+      `;
+
+      const grid = document.getElementById("mhGrid");
+      for (let i = 0; i < 9; i++) {
+        const hole = document.createElement("button");
+        hole.type = "button";
+        hole.className = "mole-hole";
+        hole.onclick = () => {
+          if (timeLeft <= 0 || i !== activeIdx) return;
+          if (activeType === "GOLD") score += 10;
+          else if (activeType === "KING") score += 30;
+          else if (activeType === "BOMB") { score = Math.max(0, score - 20); showToast("💥 펑! 폭탄 터치 -20점"); }
+          document.getElementById("mhScore").textContent = score + "점";
+          activeIdx = -1;
+          renderHoles();
+        };
+        grid.appendChild(hole);
+      }
+
+      function renderHoles() {
+        const holes = grid.querySelectorAll(".mole-hole");
+        holes.forEach((h, idx) => {
+          if (idx === activeIdx) {
+            h.textContent = activeType === "GOLD" ? "💰" : (activeType === "KING" ? "👑" : "💣");
+          } else {
+            h.textContent = "🕳️";
+          }
+        });
+      }
+
+      popTimer = setInterval(() => {
+        activeIdx = Math.floor(Math.random() * 9);
+        const r = Math.random();
+        activeType = r < 0.6 ? "GOLD" : (r < 0.8 ? "KING" : "BOMB");
+        renderHoles();
+      }, 650);
+
+      secTimer = setInterval(() => {
+        timeLeft--;
+        document.getElementById("mhTime").textContent = timeLeft + "초";
+        if (timeLeft <= 0) {
+          clearInterval(popTimer);
+          clearInterval(secTimer);
+          activeIdx = -1;
+          renderHoles();
+          submitScore("mole_hit", score);
+          const grade = score >= 220 ? "⚡ 전설의 광클 마스터!" : (score >= 150 ? "🔥 대박 복주머니 헌터!" : "👍 즐거운 두더지 사냥!");
+          const shareMsg = `🔨 [복주머니 잡기] ${playerNick} 점수: ${score}점 (${grade}) — 나보다 많이 잡을 사람?`;
+          document.getElementById("mhResult").innerHTML = renderResultBox("mole_hit", grade, `최종 점수: ${score}점`, shareMsg, "initMoleHitGame");
+        }
+      }, 1000);
+      activeTimers.push(popTimer, secTimer);
+    }
+
+    // ==================== 8. 하이로우 카드 예측 ====================
+    function initHighLowGame() {
+      const box = document.getElementById("arenaContainer");
+      let streak = 0, curCard = Math.floor(2 + Math.random() * 11), over = false;
+
+      box.innerHTML = `
+        <div class="arena-title">🃏 하이로우 카드 예측</div>
+        <div class="arena-rule">다음 카드(1~13)가 현재 카드보다 높을지(HIGH) 낮을지(LOW) 맞히세요!</div>
+        <div style="font-size:18px; font-weight:900; color:#fbbf24;">현재 연승: <span id="hlStreak">0</span>연승</div>
+        <div id="hlCard" class="card-box">${curCard}</div>
+        <div class="hl-btns" id="hlBtns">
+          <button type="button" class="big-action-btn ready" id="btnHigh">⬆️ 높다 (HIGH)</button>
+          <button type="button" class="big-action-btn stop" id="btnLow">⬇️ 낮다 (LOW)</button>
+        </div>
+        <div id="hlResult"></div>
+      `;
+
+      function guess(isHigh) {
+        if (over) return;
+        let next = Math.floor(1 + Math.random() * 13);
+        while (next === curCard) next = Math.floor(1 + Math.random() * 13);
+
+        const win = isHigh ? (next > curCard) : (next < curCard);
+        curCard = next;
+        document.getElementById("hlCard").textContent = curCard;
+
+        if (win) {
+          streak++;
+          document.getElementById("hlStreak").textContent = streak;
+          showToast("🎉 정답! " + streak + "연승 달성!");
+        } else {
+          over = true;
+          document.getElementById("hlBtns").style.display = "none";
+          submitScore("high_low", streak);
+          const grade = streak >= 7 ? "🔮 미래를 보는 예언가!" : (streak >= 4 ? "🍀 행운의 주인공!" : "🎲 아쉽다! 한 번 더?");
+          const shareMsg = `🃏 [하이로우 카드 예측] ${playerNick} 기록: ${streak}연승 (${grade}) — 연승 기록 깨볼 사람?`;
+          document.getElementById("hlResult").innerHTML = renderResultBox("high_low", grade, `최종 기록: ${streak}연승`, shareMsg, "initHighLowGame");
+        }
+      }
+
+      document.getElementById("btnHigh").onclick = () => guess(true);
+      document.getElementById("btnLow").onclick = () => guess(false);
+    }
+
+    // 초기 로비 실행
+    renderLobby();
+  </script>
+</body>
+</html>
