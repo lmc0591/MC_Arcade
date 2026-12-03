@@ -117,6 +117,10 @@
       gap: 8px;
       transition: transform 0.12s ease, border-color 0.15s ease;
     }
+    .game-tile.classic-tile {
+      border-color: #f59e0b;
+      background: linear-gradient(160deg, #1e293b 0%, #451a03 100%);
+    }
     .game-tile.action-tile {
       border-color: #38bdf8;
       background: linear-gradient(160deg, #1e293b 0%, #0c4a6e 100%);
@@ -129,6 +133,14 @@
     .game-tile:hover { border-color: #60a5fa; }
     .tile-top { display: flex; justify-content: space-between; align-items: center; }
     .tile-icon { font-size: 28px; }
+    .tile-classic-tag {
+      font-size: 10px;
+      font-weight: 900;
+      background: #fbbf24;
+      color: #451a03;
+      padding: 2px 6px;
+      border-radius: 6px;
+    }
     .tile-new-tag {
       font-size: 10px;
       font-weight: 900;
@@ -273,6 +285,27 @@
       max-width: 460px;
       margin: 10px auto 0;
     }
+    .lr-pad-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      max-width: 460px;
+      margin: 10px auto 0;
+    }
+    .lr-btn {
+      background: #334155;
+      border: 2px solid #64748b;
+      color: #ffffff;
+      font-size: 22px;
+      font-weight: 900;
+      border-radius: 14px;
+      padding: 15px;
+      touch-action: none;
+    }
+    .lr-btn:active, .lr-btn.pressed {
+      background: #2563eb;
+      border-color: #93c5fd;
+    }
     .dash-gauge-wrap {
       background: #0f172a;
       border: 1px solid #334155;
@@ -326,6 +359,77 @@
       border-color: #fde047;
       transform: scale(0.98);
     }
+
+    /* 던전 RPG 전용 UI */
+    .rpg-stage-box {
+      background: #0f172a;
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      padding: 14px;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+    .rpg-enemy-card {
+      background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
+      border: 1px solid #4338ca;
+      border-radius: 12px;
+      padding: 14px 10px;
+      margin-bottom: 10px;
+    }
+    .rpg-bar-track {
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 4px;
+    }
+    .rpg-hp-fill { height: 100%; background: #ef4444; transition: width 0.2s ease; }
+    .rpg-hero-hp { height: 100%; background: #10b981; transition: width 0.2s ease; }
+    .rpg-hero-mp { height: 100%; background: #3b82f6; transition: width 0.2s ease; }
+    .rpg-log {
+      background: #020617;
+      border: 1px solid #1e293b;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+      min-height: 44px;
+      margin: 10px 0;
+      text-align: left;
+    }
+    .rpg-cmd-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+    }
+    .rpg-cmd-btn {
+      background: #334155;
+      border: 1px solid #475569;
+      color: #ffffff;
+      padding: 12px 6px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      font-weight: 900;
+    }
+    .rpg-cmd-btn:active { transform: scale(0.96); }
+    .rpg-cmd-btn.atk { background: #b91c1c; border-color: #f87171; }
+    .rpg-cmd-btn.skl { background: #1d4ed8; border-color: #60a5fa; }
+    .rpg-cmd-btn.heal { background: #047857; border-color: #34d399; }
+    .rpg-job-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin-top: 10px;
+    }
+    .rpg-job-card {
+      background: #0f172a;
+      border: 2px solid #475569;
+      border-radius: 12px;
+      padding: 12px 6px;
+      color: #ffffff;
+      text-align: center;
+    }
+    .rpg-job-card:hover { border-color: #fbbf24; }
 
     .hud-strip {
       display: flex;
@@ -475,6 +579,9 @@
 
     <!-- 로비 화면 -->
     <section id="lobbyView">
+      <div class="cat-header">🕹️ 추억의 고전 명작 & 던전 RPG (3종)</div>
+      <div id="classicLobbyGrid" class="lobby-grid"></div>
+
       <div class="cat-header">🚀 아케이드 액션 & 서바이벌 (2종)</div>
       <div id="actionLobbyGrid" class="lobby-grid"></div>
 
@@ -650,9 +757,14 @@
     });
 
     const GAMES = [
+      // 신규 고전 명작 & 던전 RPG 3종
+      { id: "poop_dodge", category: "CLASSIC", badgeText: "추억의 고전", icon: "💩", name: "전설의 똥피하기 PRO", desc: "하늘에서 쏟아지는 똥과 설사를 피해 버티기! 우산 무적·황금휴지 아이템", unit: "점", sortDir: "DESC" },
+      { id: "building_smash", category: "CLASSIC", badgeText: "스트레스 타파", icon: "🏢", name: "건물부수기", desc: "30초 안에 초고층 빌딩 철거! 중앙 크리티컬 존 명중 시 메테오 펀치 발동", unit: "층", sortDir: "DESC" },
+      { id: "dungeon_rpg", category: "CLASSIC", badgeText: "턴제 RPG", icon: "⚔️", name: "미니 용사의 던전 RPG", desc: "전사·마법사·궁수 직업 선택! 무기 강화와 스킬로 5층마다 보스 토벌", unit: "점", sortDir: "DESC" },
+
       // 아케이드 액션 & 서바이벌 2종
-      { id: "jetpack_fly", category: "ACTION", isNew: true, badgeText: "슈팅 액션", icon: "🚀", name: "제트팩 비행 어드벤처", desc: "레이저 소행성 파괴 · 보호막 · 자석 아이템까지 탑재한 우주 슈팅 비행!", unit: "점", sortDir: "DESC" },
-      { id: "food_worm", category: "ACTION", isNew: true, badgeText: "업그레이드", icon: "🐉", name: "여행 먹방 뱀 키우기", desc: "회전 레이저 장애물 & 대시 게이지 추가! 폭탄·경쟁 뱀을 피해 최장 도전", unit: "점", sortDir: "DESC" },
+      { id: "jetpack_fly", category: "ACTION", badgeText: "슈팅 액션", icon: "🚀", name: "제트팩 비행 어드벤처", desc: "레이저 소행성 파괴 · 보호막 · 자석 아이템까지 탑재한 우주 슈팅 비행!", unit: "점", sortDir: "DESC" },
+      { id: "food_worm", category: "ACTION", badgeText: "업그레이드", icon: "🐉", name: "여행 먹방 뱀 키우기", desc: "회전 레이저 장애물 & 대시 게이지 추가! 폭탄·경쟁 뱀을 피해 최장 도전", unit: "점", sortDir: "DESC" },
 
       // 기존 미니게임 8종
       { id: "ten_sec", category: "MINI", icon: "⏱️", name: "딱 10.00초 맞추기", desc: "3초 뒤 가려지는 시계! 머릿속 박자로 정확히 10초 정지", unit: "초 오차", sortDir: "ASC" },
@@ -665,7 +777,6 @@
       { id: "high_low", category: "MINI", icon: "🃏", name: "하이로우 카드 예측", desc: "다음 카드가 높을지(HIGH) 낮을지(LOW) 연속 맞히기", unit: "연승", sortDir: "DESC" }
     ];
 
-    // Fork한 GitHub Pages 오픈소스 게임 목록 (현재 호스트 자동 연동 + 추가 확장 가능)
     const BASE_ORIGIN = window.location.origin.includes("github.io")
       ? window.location.origin
       : "https://본인아이디.github.io";
@@ -838,12 +949,20 @@
 
     function makeTileHTML(g) {
       const best = getLocalBest(g.id);
-      const cls = g.category === "ACTION" ? "game-tile action-tile" : "game-tile";
+      let cls = "game-tile";
+      let badgeHtml = "";
+      if (g.category === "CLASSIC") {
+        cls = "game-tile classic-tile";
+        badgeHtml = `<span class="tile-classic-tag">${g.badgeText}</span>`;
+      } else if (g.category === "ACTION") {
+        cls = "game-tile action-tile";
+        badgeHtml = `<span class="tile-new-tag">${g.badgeText}</span>`;
+      }
       return `<button type="button" class="${cls}" onclick="openGame('${g.id}')">
         <div>
           <div class="tile-top">
             <span class="tile-icon">${g.icon}</span>
-            ${g.isNew ? `<span class="tile-new-tag">${g.badgeText}</span>` : ''}
+            ${badgeHtml}
           </div>
           <div class="tile-name">${g.name}</div>
           <div class="tile-desc">${g.desc}</div>
@@ -858,6 +977,7 @@
       document.getElementById("lobbyView").style.display = "block";
       document.getElementById("gameView").style.display = "none";
 
+      document.getElementById("classicLobbyGrid").innerHTML = GAMES.filter(g => g.category === "CLASSIC").map(makeTileHTML).join("");
       document.getElementById("actionLobbyGrid").innerHTML = GAMES.filter(g => g.category === "ACTION").map(makeTileHTML).join("");
       document.getElementById("miniLobbyGrid").innerHTML = GAMES.filter(g => g.category === "MINI").map(makeTileHTML).join("");
 
@@ -889,7 +1009,10 @@
       document.getElementById("currentGameBadge").textContent = game.icon + " " + game.name;
       loadRanking(gameId);
 
-      if (gameId === "jetpack_fly") initJetpackFlyGame();
+      if (gameId === "poop_dodge") initPoopDodgeGame();
+      else if (gameId === "building_smash") initBuildingSmashGame();
+      else if (gameId === "dungeon_rpg") initDungeonRpgGame();
+      else if (gameId === "jetpack_fly") initJetpackFlyGame();
       else if (gameId === "food_worm") initFoodWormGame();
       else if (gameId === "ten_sec") initTenSecGame();
       else if (gameId === "reflex") initReflexGame();
@@ -912,7 +1035,753 @@
       </div>`;
     }
 
-    // ==================== 1. 고도화된 제트팩 비행 어드벤처 ====================
+    // ==================== [고전 1] 전설의 똥피하기 PRO ====================
+    function initPoopDodgeGame() {
+      const box = document.getElementById("arenaContainer");
+      box.innerHTML = `
+        <div class="arena-title">💩 전설의 똥피하기 PRO</div>
+        <div class="arena-rule">좌우로 이동해 하늘에서 떨어지는 똥(💩·⚡)을 피하세요! 우산(☂️)은 3초 무적, 휴지(🧻)는 전체 제거!</div>
+        <div class="hud-strip">
+          <span>점수: <strong id="pdScore" style="color:#fbbf24; font-size:15px;">0점</strong></span>
+          <span>생존: <strong id="pdTime" style="color:#38bdf8;">0.0초</strong></span>
+          <span id="pdShieldTag" class="buff-pill" style="background:#0284c7; color:#fff; display:none;">☂️ 우산 무적!</span>
+        </div>
+        <canvas id="poopCanvas" class="game-canvas" width="420" height="310"></canvas>
+        <div class="lr-pad-row">
+          <button type="button" id="pdLeftBtn" class="lr-btn">◀ 왼쪽</button>
+          <button type="button" id="pdRightBtn" class="lr-btn">오른쪽 ▶</button>
+        </div>
+        <div id="pdResult"></div>
+      `;
+
+      const canvas = document.getElementById("poopCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const hero = { x: canvas.width / 2, y: canvas.height - 28, r: 14, spd: 5.2, dir: 0, shieldTimer: 0 };
+      const keys = { left: false, right: false };
+      let drops = [];
+      let splats = [];
+      let tick = 0;
+      let dodgedCount = 0;
+      let bonusPts = 0;
+      let startTime = performance.now();
+      let gameOver = false;
+
+      function bindHold(el, keyName) {
+        const down = e => { e.preventDefault(); keys[keyName] = true; el.classList.add("pressed"); };
+        const up = e => { e.preventDefault(); keys[keyName] = false; el.classList.remove("pressed"); };
+        el.addEventListener("pointerdown", down);
+        el.addEventListener("pointerup", up);
+        el.addEventListener("pointerleave", up);
+        el.addEventListener("pointercancel", up);
+      }
+      bindHold(document.getElementById("pdLeftBtn"), "left");
+      bindHold(document.getElementById("pdRightBtn"), "right");
+
+      // 캔버스 터치 드래그 이동도 병행 지원
+      canvas.addEventListener("pointermove", e => {
+        if (e.buttons === 0 && e.pointerType === "mouse") return;
+        const rect = canvas.getBoundingClientRect();
+        const scaleX = canvas.width / rect.width;
+        const tx = (e.clientX - rect.left) * scaleX;
+        hero.x = Math.max(18, Math.min(canvas.width - 18, tx));
+      });
+
+      const kDown = e => {
+        if (e.code === "ArrowLeft") keys.left = true;
+        if (e.code === "ArrowRight") keys.right = true;
+      };
+      const kUp = e => {
+        if (e.code === "ArrowLeft") keys.left = false;
+        if (e.code === "ArrowRight") keys.right = false;
+      };
+      window.addEventListener("keydown", kDown);
+      window.addEventListener("keyup", kUp);
+      activeKeyHandlers.push({ down: kDown, up: kUp });
+
+      function loop() {
+        if (gameOver) return;
+        tick++;
+        const elapsedSec = (performance.now() - startTime) / 1000;
+        const level = 1 + Math.floor(elapsedSec / 6);
+
+        if (hero.shieldTimer > 0) {
+          hero.shieldTimer--;
+          document.getElementById("pdShieldTag").style.display = "inline-flex";
+        } else {
+          document.getElementById("pdShieldTag").style.display = "none";
+        }
+
+        if (keys.left) { hero.x -= hero.spd; hero.dir = -1; }
+        else if (keys.right) { hero.x += hero.spd; hero.dir = 1; }
+        else hero.dir = 0;
+        hero.x = Math.max(18, Math.min(canvas.width - 18, hero.x));
+
+        // 똥 & 아이템 스폰
+        const spawnEvery = Math.max(7, 22 - level * 2);
+        if (tick % spawnEvery === 0) {
+          const r = Math.random();
+          let obj = { type: "POOP", emoji: "💩", vy: 3.2 + Math.random() * 2.2 + level * 0.28, r: 13 };
+          if (r < 0.05) {
+            obj = { type: "UMBRELLA", emoji: "☂️", vy: 3.4, r: 14 };
+          } else if (r < 0.09) {
+            obj = { type: "TISSUE", emoji: "🧻", vy: 3.6, r: 14 };
+          } else if (r < 0.26 && level >= 2) {
+            obj = { type: "FAST", emoji: "⚡", vy: 5.5 + level * 0.35, r: 11 };
+          }
+          drops.push({
+            x: 16 + Math.random() * (canvas.width - 32),
+            y: -15,
+            ...obj
+          });
+        }
+
+        for (let i = drops.length - 1; i >= 0; i--) {
+          const d = drops[i];
+          d.y += d.vy;
+
+          // 캐릭터와 충돌 체크
+          if (Math.hypot(hero.x - d.x, hero.y - d.y) < hero.r + d.r - 3) {
+            if (d.type === "UMBRELLA") {
+              SFX.star();
+              hero.shieldTimer = 210; // 약 3.5초 무적
+              bonusPts += 80;
+              showToast("☂️ 우산 방어막 장착! (3.5초 무적)");
+              drops.splice(i, 1);
+              continue;
+            } else if (d.type === "TISSUE") {
+              SFX.clear();
+              const cleared = drops.filter(x => x.type === "POOP" || x.type === "FAST").length;
+              drops = [];
+              bonusPts += 100 + cleared * 15;
+              showToast("🧻 황금 휴지! 화면 전체 똥 제거 +" + (100 + cleared * 15) + "점");
+              break;
+            } else {
+              if (hero.shieldTimer > 0) {
+                SFX.coin();
+                splats.push({ x: d.x, y: d.y, life: 18 });
+                drops.splice(i, 1);
+                continue;
+              } else {
+                gameOver = true;
+                break;
+              }
+            }
+          }
+
+          // 바닥 도달
+          if (d.y >= canvas.height - 14) {
+            if (d.type === "POOP" || d.type === "FAST") {
+              dodgedCount++;
+              splats.push({ x: d.x, y: canvas.height - 12, life: 16 });
+            }
+            drops.splice(i, 1);
+          }
+        }
+
+        const totalScore = Math.floor(elapsedSec * 15) + dodgedCount * 5 + bonusPts;
+        document.getElementById("pdScore").textContent = totalScore.toLocaleString() + "점";
+        document.getElementById("pdTime").textContent = elapsedSec.toFixed(1) + "초";
+
+        // 캔버스 그리기
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const sky = ctx.createLinearGradient(0, 0, 0, canvas.height);
+        sky.addColorStop(0, "#1e293b");
+        sky.addColorStop(1, "#0f172a");
+        ctx.fillStyle = sky;
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // 바닥 잔디/운동장
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(0, canvas.height - 12, canvas.width, 12);
+
+        // 바닥 튀김 이펙트
+        for (let s = splats.length - 1; s >= 0; s--) {
+          const sp = splats[s];
+          sp.life--;
+          ctx.fillStyle = `rgba(161, 98, 7, ${sp.life / 16})`;
+          ctx.beginPath();
+          ctx.ellipse(sp.x, sp.y, 12, 4, 0, 0, Math.PI * 2);
+          ctx.fill();
+          if (sp.life <= 0) splats.splice(s, 1);
+        }
+
+        // 낙하물 렌더링
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "24px sans-serif";
+        for (const d of drops) {
+          ctx.fillText(d.emoji, d.x, d.y);
+        }
+
+        // 우산 무적 쉴드 링
+        if (hero.shieldTimer > 0) {
+          ctx.beginPath();
+          ctx.arc(hero.x, hero.y - 2, 22, Math.PI, 0);
+          ctx.fillStyle = "rgba(56, 189, 248, 0.3)";
+          ctx.fill();
+          ctx.strokeStyle = "#38bdf8";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+
+        // 플레이어 캐릭터
+        ctx.font = "28px sans-serif";
+        ctx.fillText(gameOver ? "😵" : "🏃", hero.x, hero.y);
+
+        if (gameOver) {
+          SFX.gameover();
+          submitScore("poop_dodge", totalScore);
+          const grade = totalScore >= 1200
+            ? "👑 전설의 똥피하기 신(神)!"
+            : (totalScore >= 600 ? "⚡ 날렵한 반사신경 고수!" : "💩 아앗, 밟아버렸다!");
+          const shareMsg = `💩 [전설의 똥피하기 PRO] ${playerNick} 기록: ${totalScore.toLocaleString()}점 (${elapsedSec.toFixed(1)}초 생존 / ${grade}) — 이 기록 깰 사람?`;
+          document.getElementById("pdResult").innerHTML = renderResultBox(
+            "poop_dodge",
+            grade,
+            `최종 점수: ${totalScore.toLocaleString()}점 (${elapsedSec.toFixed(1)}초 생존)`,
+            shareMsg,
+            "initPoopDodgeGame"
+          );
+          return;
+        }
+        activeAnimFrame = requestAnimationFrame(loop);
+      }
+      activeAnimFrame = requestAnimationFrame(loop);
+    }
+
+    // ==================== [고전 2] 스트레스 타파! 건물부수기 ====================
+    function initBuildingSmashGame() {
+      const box = document.getElementById("arenaContainer");
+      box.innerHTML = `
+        <div class="arena-title">🏢 스트레스 타파! 건물부수기</div>
+        <div class="arena-rule">게이지가 노란 중앙 구역에 올 때 타격! 정중앙 명중 시 [메테오 펀치]로 3층 동시 철거!</div>
+        <div class="hud-strip">
+          <span>철거 층수: <strong id="bsFloors" style="color:#fbbf24; font-size:15px;">0층</strong></span>
+          <span>콤보: <strong id="bsCombo" style="color:#38bdf8;">0연타</strong></span>
+          <span>남은시간: <strong id="bsTime" style="color:#f87171; font-size:15px;">30.0초</strong></span>
+        </div>
+        <canvas id="smashCanvas" class="game-canvas" width="420" height="270"></canvas>
+        <div class="pad-bar">
+          <button type="button" id="bsHitBtn" class="pad-boost" style="background:linear-gradient(135deg, #dc2626 0%, #ea580c 100%); border-color:#fde047; font-size:17px;">
+            👊 철거 타격! (SPACE / 터치)
+          </button>
+        </div>
+        <div id="bsResult"></div>
+      `;
+
+      const canvas = document.getElementById("smashCanvas");
+      const ctx = canvas.getContext("2d");
+
+      let destroyedFloors = 0;
+      let combo = 0;
+      let timeLeft = 30.0;
+      let gaugePos = 0.5;
+      let gaugeDir = 1;
+      let shakeTime = 0;
+      let punchAnim = 0;
+      let gameOver = false;
+      let debris = [];
+      let popups = [];
+
+      // 건물 층 큐 생성 (10층 단위 강화 철근층)
+      let floors = [];
+      for (let i = 1; i <= 250; i++) {
+        const isSteel = (i % 10 === 0);
+        floors.push({
+          num: i,
+          hp: isSteel ? 2 : 1,
+          maxHp: isSteel ? 2 : 1,
+          isSteel,
+          color: isSteel ? "#475569" : (i % 2 === 0 ? "#1e3a8a" : "#1d4ed8")
+        });
+      }
+
+      function spawnDebris(isCrit) {
+        const count = isCrit ? 26 : 12;
+        for (let i = 0; i < count; i++) {
+          debris.push({
+            x: canvas.width / 2 + (Math.random() - 0.5) * 120,
+            y: 170 + (Math.random() - 0.5) * 30,
+            vx: (Math.random() - 0.5) * (isCrit ? 11 : 6),
+            vy: -2 - Math.random() * 6,
+            size: 5 + Math.random() * 7,
+            color: isCrit ? "#fbbf24" : "#94a3b8",
+            life: 28
+          });
+        }
+      }
+
+      function addPopup(text, color) {
+        popups.push({ x: canvas.width / 2, y: 120, text, color, life: 32 });
+      }
+
+      function performSmash() {
+        if (gameOver) return;
+        punchAnim = 10;
+        const distFromCenter = Math.abs(gaugePos - 0.5);
+
+        // 정중앙 크리티컬 (메테오 펀치 3층 파괴)
+        if (distFromCenter <= 0.11) {
+          SFX.star();
+          shakeTime = 14;
+          combo++;
+          let smashed = 0;
+          for (let k = 0; k < 3 && floors.length > 0; k++) {
+            floors.shift();
+            destroyedFloors++;
+            smashed++;
+          }
+          spawnDebris(true);
+          addPopup(`🔥 메테오 크리티컬! -${smashed}층!`, "#fde047");
+        }
+        // 일반 유효 타격 (1층 데미지)
+        else if (distFromCenter <= 0.30) {
+          SFX.boom();
+          shakeTime = 6;
+          combo++;
+          if (floors.length > 0) {
+            floors[0].hp--;
+            if (floors[0].hp <= 0) {
+              floors.shift();
+              destroyedFloors++;
+              spawnDebris(false);
+              addPopup("💥 쾅! -1층 철거", "#38bdf8");
+            } else {
+              spawnDebris(false);
+              addPopup("🔩 철근층 균열! 한 번 더!", "#fb923c");
+            }
+          }
+        }
+        // 빗나감 (경직 감점)
+        else {
+          SFX.bad();
+          combo = 0;
+          timeLeft = Math.max(0, timeLeft - 1.2);
+          addPopup("⚠️ 빗나감! -1.2초", "#f87171");
+        }
+
+        document.getElementById("bsFloors").textContent = destroyedFloors + "층";
+        document.getElementById("bsCombo").textContent = combo + "연타";
+      }
+
+      const hitBtn = document.getElementById("bsHitBtn");
+      hitBtn.addEventListener("pointerdown", e => { e.preventDefault(); performSmash(); });
+      canvas.addEventListener("pointerdown", e => { e.preventDefault(); performSmash(); });
+      const kDown = e => {
+        if (e.code === "Space" || e.code === "Enter") { e.preventDefault(); performSmash(); }
+      };
+      window.addEventListener("keydown", kDown);
+      activeKeyHandlers.push({ down: kDown, up: () => {} });
+
+      let lastT = performance.now();
+      function loop(now) {
+        const dt = (now - lastT) / 1000;
+        lastT = now;
+
+        if (!gameOver) {
+          timeLeft = Math.max(0, timeLeft - dt);
+          document.getElementById("bsTime").textContent = timeLeft.toFixed(1) + "초";
+
+          const gaugeSpeed = 1.25 + Math.min(1.1, destroyedFloors * 0.015);
+          gaugePos += gaugeDir * gaugeSpeed * dt;
+          if (gaugePos >= 1) { gaugePos = 1; gaugeDir = -1; }
+          if (gaugePos <= 0) { gaugePos = 0; gaugeDir = 1; }
+
+          if (timeLeft <= 0) {
+            gameOver = true;
+          }
+        }
+
+        if (punchAnim > 0) punchAnim--;
+
+        ctx.save();
+        if (shakeTime > 0) {
+          shakeTime--;
+          ctx.translate((Math.random() - 0.5) * 10, (Math.random() - 0.5) * 10);
+        }
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.fillStyle = "#090d16";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        // 상단 파워 게이지 바 그리기
+        const gX = 40, gY = 18, gW = canvas.width - 80, gH = 22;
+        ctx.fillStyle = "#1e293b";
+        ctx.fillRect(gX, gY, gW, gH);
+
+        // 일반 히트존 (20% ~ 80%)
+        ctx.fillStyle = "#0284c7";
+        ctx.fillRect(gX + gW * 0.20, gY, gW * 0.60, gH);
+
+        // 크리티컬 존 (39% ~ 61%)
+        ctx.fillStyle = "#fbbf24";
+        ctx.fillRect(gX + gW * 0.39, gY, gW * 0.22, gH);
+
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(gX, gY, gW, gH);
+
+        // 움직이는 커서 바늘
+        const curX = gX + gW * gaugePos;
+        ctx.fillStyle = "#ef4444";
+        ctx.fillRect(curX - 3, gY - 4, 6, gH + 8);
+
+        // 건물 층 스택 그리기 (아래에서 위로 5층 노출)
+        const bW = 140;
+        const bX = canvas.width / 2 - bW / 2;
+        const baseY = 215;
+        const floorH = 32;
+
+        for (let idx = 0; idx < 5 && idx < floors.length; idx++) {
+          const fl = floors[idx];
+          const fy = baseY - (idx + 1) * floorH;
+          ctx.fillStyle = fl.color;
+          ctx.fillRect(bX, fy, bW, floorH - 2);
+          ctx.strokeStyle = fl.isSteel ? "#fbbf24" : "#60a5fa";
+          ctx.lineWidth = fl.isSteel ? 2.5 : 1.2;
+          ctx.strokeRect(bX, fy, bW, floorH - 2);
+
+          // 창문 디테일
+          ctx.fillStyle = fl.isSteel ? "#94a3b8" : "#fef08a";
+          for (let w = 0; w < 4; w++) {
+            ctx.fillRect(bX + 16 + w * 30, fy + 8, 16, 12);
+          }
+
+          ctx.fillStyle = "#ffffff";
+          ctx.font = "900 11px sans-serif";
+          ctx.textAlign = "right";
+          ctx.fillText(fl.num + "F", bX - 8, fy + 20);
+        }
+
+        // 바닥 & 철거 용사 캐릭터
+        ctx.fillStyle = "#334155";
+        ctx.fillRect(0, baseY, canvas.width, canvas.height - baseY);
+
+        const heroX = bX - 36 + (punchAnim > 0 ? 22 : 0);
+        ctx.font = "34px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText(punchAnim > 0 ? "🥊" : "🦸", heroX, baseY - 6);
+
+        // 파편 파티클
+        for (let d = debris.length - 1; d >= 0; d--) {
+          const p = debris[d];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.4;
+          p.life--;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size);
+          if (p.life <= 0) debris.splice(d, 1);
+        }
+
+        // 팝업 텍스트
+        ctx.font = "900 14px sans-serif";
+        ctx.textAlign = "center";
+        for (let u = popups.length - 1; u >= 0; u--) {
+          const pop = popups[u];
+          ctx.fillStyle = pop.color;
+          ctx.fillText(pop.text, pop.x, pop.y);
+          pop.y -= 0.9;
+          pop.life--;
+          if (pop.life <= 0) popups.splice(u, 1);
+        }
+
+        ctx.restore();
+
+        if (gameOver) {
+          SFX.clear();
+          submitScore("building_smash", destroyedFloors);
+          const grade = destroyedFloors >= 55
+            ? "👑 인간 굴착기! 초고층 빌딩 파괴왕!"
+            : (destroyedFloors >= 35 ? "🔥 스트레스 완전 해소! 철거 에이스!" : "🏢 첫 건물 철거 완료!");
+          const shareMsg = `🏢 [건물부수기] ${playerNick} 기록: ${destroyedFloors}층 철거 성공 (${grade}) — 몇 층까지 부술 수 있나?`;
+          document.getElementById("bsResult").innerHTML = renderResultBox(
+            "building_smash",
+            grade,
+            `최종 철거 기록: ${destroyedFloors}층`,
+            shareMsg,
+            "initBuildingSmashGame"
+          );
+          return;
+        }
+        activeAnimFrame = requestAnimationFrame(loop);
+      }
+      activeAnimFrame = requestAnimationFrame(loop);
+    }
+
+    // ==================== [고전 3] 미니 용사의 던전 RPG ====================
+    function initDungeonRpgGame() {
+      const box = document.getElementById("arenaContainer");
+
+      const JOBS = {
+        WARRIOR: { name: "전사", icon: "🛡️", maxHp: 130, maxMp: 40, atk: 18, skillName: "🔥 강타(15MP)", skillMult: 2.1, mpCost: 15 },
+        MAGE: { name: "마법사", icon: "🧙", maxHp: 95, maxMp: 80, atk: 15, skillName: "⚡ 메테오(20MP)", skillMult: 2.7, mpCost: 20 },
+        ARCHER: { name: "궁수", icon: "🏹", maxHp: 110, maxMp: 55, atk: 17, skillName: "🎯 연사(15MP)", skillMult: 2.3, mpCost: 15 }
+      };
+
+      const MONSTERS = [
+        { name: "초원 슬라임", icon: "🟢", hp: 38, atk: 7, gold: 25 },
+        { name: "동굴 박쥐", icon: "🦇", hp: 46, atk: 9, gold: 30 },
+        { name: "해골 병사", icon: "💀", hp: 58, atk: 12, gold: 40 },
+        { name: "화염 고블린", icon: "👺", hp: 70, atk: 14, gold: 50 }
+      ];
+
+      const BOSSES = [
+        { name: "👑 [BOSS] 오크 대장", icon: "👹", hp: 135, atk: 19, gold: 120 },
+        { name: "👑 [BOSS] 다크 나이트", icon: "黑", iconEmoji: "🖤", hp: 210, atk: 26, gold: 200 },
+        { name: "👑 [BOSS] 레드 드래곤", icon: "🐉", hp: 310, atk: 34, gold: 350 }
+      ];
+
+      let hero = null;
+      let floor = 1;
+      let enemy = null;
+      let totalScore = 0;
+      let logText = "직업을 선택하고 던전 모험을 시작하세요!";
+      let stateMode = "SELECT"; // SELECT | BATTLE | CAMP | OVER
+
+      function renderSelect() {
+        box.innerHTML = `
+          <div class="arena-title">⚔️ 미니 용사의 던전 RPG</div>
+          <div class="arena-rule">직업을 선택해 몬스터를 물리치고 무기 강화로 최상층 보스에 도전하세요!</div>
+          <div class="rpg-job-grid">
+            <button type="button" class="rpg-job-card" onclick="startRpgJob('WARRIOR')">
+              <div style="font-size:32px;">🛡️</div>
+              <div style="font-weight:900; font-size:15px; margin:4px 0;">전사</div>
+              <div style="font-size:11px; color:#94a3b8;">높은 체력(HP 130)<br/>안정적 근접 전투</div>
+            </button>
+            <button type="button" class="rpg-job-card" onclick="startRpgJob('MAGE')">
+              <div style="font-size:32px;">🧙</div>
+              <div style="font-weight:900; font-size:15px; margin:4px 0;">마법사</div>
+              <div style="font-size:11px; color:#94a3b8;">높은 마나(MP 80)<br/>초강력 메테오 스킬</div>
+            </button>
+            <button type="button" class="rpg-job-card" onclick="startRpgJob('ARCHER')">
+              <div style="font-size:32px;">🏹</div>
+              <div style="font-weight:900; font-size:15px; margin:4px 0;">궁수</div>
+              <div style="font-size:11px; color:#94a3b8;">치명타 확률 35%<br/>균형 잡힌 딜러</div>
+            </button>
+          </div>
+        `;
+      }
+
+      function spawnFloorEnemy(fl) {
+        if (fl % 5 === 0) {
+          const bIdx = Math.min(BOSSES.length - 1, Math.floor(fl / 5) - 1);
+          const base = BOSSES[bIdx];
+          const scale = 1 + (fl - 5) * 0.08;
+          return {
+            name: base.name,
+            icon: base.iconEmoji || base.icon,
+            hp: Math.round(base.hp * scale),
+            maxHp: Math.round(base.hp * scale),
+            atk: Math.round(base.atk * scale),
+            gold: base.gold,
+            isBoss: true
+          };
+        } else {
+          const base = MONSTERS[(fl - 1) % MONSTERS.length];
+          const scale = 1 + (fl - 1) * 0.14;
+          return {
+            name: `Lv.${fl} ${base.name}`,
+            icon: base.icon,
+            hp: Math.round(base.hp * scale),
+            maxHp: Math.round(base.hp * scale),
+            atk: Math.round(base.atk * scale),
+            gold: Math.round(base.gold * scale),
+            isBoss: false
+          };
+        }
+      }
+
+      window.startRpgJob = function(jobKey) {
+        SFX.good();
+        const j = JOBS[jobKey];
+        hero = {
+          jobKey,
+          jobName: j.name,
+          icon: j.icon,
+          hp: j.maxHp,
+          maxHp: j.maxHp,
+          mp: j.maxMp,
+          maxMp: j.maxMp,
+          atk: j.atk,
+          weaponLv: 0,
+          gold: 30,
+          skillName: j.skillName,
+          skillMult: j.skillMult,
+          mpCost: j.mpCost
+        };
+        floor = 1;
+        totalScore = 0;
+        enemy = spawnFloorEnemy(floor);
+        stateMode = "BATTLE";
+        logText = `던전 1층에 진입했습니다! [${enemy.name}] 등장!`;
+        renderRpgUI();
+      };
+
+      function enemyTurn(defending) {
+        if (enemy.hp <= 0) return;
+        const rawDmg = Math.max(2, enemy.atk + Math.floor(Math.random() * 5) - 2);
+        const finalDmg = defending ? Math.max(1, Math.floor(rawDmg * 0.35)) : rawDmg;
+        hero.hp = Math.max(0, hero.hp - finalDmg);
+        logText += `<br/>👾 ${enemy.name}의 반격! ${finalDmg} 피해를 입었습니다.`;
+
+        if (hero.hp <= 0) {
+          SFX.gameover();
+          stateMode = "OVER";
+          const finalScore = (floor - 1) * 150 + totalScore;
+          submitScore("dungeon_rpg", finalScore);
+          const grade = floor >= 15
+            ? "👑 드래곤 슬레이어! 전설의 영웅!"
+            : (floor >= 8 ? "⚔️ 던전 정복자! 최상위 용사!" : "🛡️ 모험을 마친 견습 용사!");
+          const shareMsg = `⚔️ [미니 용사의 던전 RPG] ${playerNick}(${hero.jobName} +${hero.weaponLv}강) 기록: 지하 ${floor}층 도달 / ${finalScore.toLocaleString()}점 (${grade}) — 몇 층까지 돌파 가능?`;
+          renderRpgUI(renderResultBox("dungeon_rpg", grade, `지하 ${floor}층 도달 · 최종 ${finalScore.toLocaleString()}점`, shareMsg, "initDungeonRpgGame"));
+        }
+      }
+
+      function handleVictory() {
+        SFX.clear();
+        hero.gold += enemy.gold;
+        const pts = (enemy.isBoss ? 350 : 120) + floor * 20;
+        totalScore += pts;
+        hero.mp = Math.min(hero.maxMp, hero.mp + 10);
+        stateMode = "CAMP";
+        logText = `🎉 [${enemy.name}] 처치! +${enemy.gold}G & +${pts}점 획득! 정비 후 다음 층으로 이동하세요.`;
+        renderRpgUI();
+      }
+
+      window.rpgAction = function(act) {
+        if (stateMode !== "BATTLE") return;
+
+        if (act === "ATTACK") {
+          const isCrit = Math.random() < (hero.jobKey === "ARCHER" ? 0.35 : 0.15);
+          const dmg = Math.round((hero.atk + Math.floor(Math.random() * 5)) * (isCrit ? 1.65 : 1));
+          enemy.hp = Math.max(0, enemy.hp - dmg);
+          if (isCrit) SFX.star();
+          else SFX.boom();
+          logText = `${isCrit ? "💥 치명타! " : "⚔️ "}적에게 ${dmg}의 피해를 입혔습니다!`;
+          if (enemy.hp <= 0) { handleVictory(); return; }
+          enemyTurn(false);
+        }
+        else if (act === "SKILL") {
+          if (hero.mp < hero.mpCost) {
+            SFX.bad();
+            showToast("MP가 부족합니다! (방어 시 MP 회복)");
+            return;
+          }
+          SFX.star();
+          hero.mp -= hero.mpCost;
+          const dmg = Math.round(hero.atk * hero.skillMult);
+          enemy.hp = Math.max(0, enemy.hp - dmg);
+          logText = `✨ [${hero.skillName}] 발동! ${dmg}의 폭발적인 피해!`;
+          if (enemy.hp <= 0) { handleVictory(); return; }
+          enemyTurn(false);
+        }
+        else if (act === "DEFEND") {
+          SFX.coin();
+          const healHp = Math.round(hero.maxHp * 0.22);
+          const healMp = 14;
+          hero.hp = Math.min(hero.maxHp, hero.hp + healHp);
+          hero.mp = Math.min(hero.maxMp, hero.mp + healMp);
+          logText = `🛡️ 방어 태세! HP +${healHp}, MP +${healMp} 회복!`;
+          enemyTurn(true);
+        }
+
+        if (stateMode === "BATTLE") renderRpgUI();
+      };
+
+      window.rpgCamp = function(choice) {
+        if (stateMode !== "CAMP") return;
+        const upgCost = 35 + hero.weaponLv * 15;
+        if (choice === "UPGRADE") {
+          if (hero.gold < upgCost) { SFX.bad(); showToast("골드가 부족합니다!"); return; }
+          SFX.star();
+          hero.gold -= upgCost;
+          hero.weaponLv++;
+          hero.atk += 6;
+          hero.maxHp += 10;
+          hero.hp = Math.min(hero.maxHp, hero.hp + 15);
+          logText = `🔨 무기 강화 성공! (+${hero.weaponLv}강 / 공격력 ${hero.atk})`;
+          renderRpgUI();
+        } else if (choice === "POTION") {
+          if (hero.gold < 25) { SFX.bad(); showToast("골드가 부족합니다!"); return; }
+          SFX.good();
+          hero.gold -= 25;
+          hero.hp = Math.min(hero.maxHp, hero.hp + Math.round(hero.maxHp * 0.5));
+          hero.mp = Math.min(hero.maxMp, hero.mp + Math.round(hero.maxMp * 0.5));
+          logText = `🧪 영약 섭취! HP와 MP가 50% 회복되었습니다.`;
+          renderRpgUI();
+        } else if (choice === "NEXT") {
+          SFX.click();
+          floor++;
+          enemy = spawnFloorEnemy(floor);
+          stateMode = "BATTLE";
+          logText = `⬇️ 지하 ${floor}층 도착! [${enemy.name}]가 앞을 가로막습니다!`;
+          renderRpgUI();
+        }
+      };
+
+      function renderRpgUI(extraHtml) {
+        const upgCost = 35 + hero.weaponLv * 15;
+        const enemyHpPct = Math.max(0, Math.round((enemy.hp / enemy.maxHp) * 100));
+        const heroHpPct = Math.max(0, Math.round((hero.hp / hero.maxHp) * 100));
+        const heroMpPct = Math.max(0, Math.round((hero.mp / hero.maxMp) * 100));
+
+        box.innerHTML = `
+          <div class="arena-title">⚔️ 미니 용사의 던전 RPG</div>
+          <div class="hud-strip">
+            <span>위치: <strong style="color:#fbbf24;">지하 ${floor}층</strong></span>
+            <span>점수: <strong style="color:#38bdf8;">${totalScore.toLocaleString()}점</strong></span>
+            <span>보유 골드: <strong style="color:#fde047;">💰 ${hero.gold}G</strong></span>
+          </div>
+
+          <div class="rpg-stage-box">
+            <!-- 몬스터 상태 -->
+            <div class="rpg-enemy-card">
+              <div style="font-size:40px; margin-bottom:4px;">${enemy.hp > 0 ? enemy.icon : "💥"}</div>
+              <div style="font-weight:900; font-size:15px; color:${enemy.isBoss ? '#fbbf24' : '#f8fafc'};">${enemy.name}</div>
+              <div style="font-size:11.5px; color:#94a3b8;">HP ${enemy.hp} / ${enemy.maxHp} · 공격력 ${enemy.atk}</div>
+              <div class="rpg-bar-track"><div class="rpg-hp-fill" style="width:${enemyHpPct}%;"></div></div>
+            </div>
+
+            <!-- 용사 상태 -->
+            <div style="text-align:left; font-size:12px; font-weight:800;">
+              <div style="display:flex; justify-content:space-between;">
+                <span>${hero.icon} ${playerNick} (${hero.jobName} <span style="color:#fbbf24;">+${hero.weaponLv}강</span>)</span>
+                <span>공격력 ${hero.atk}</span>
+              </div>
+              <div style="margin-top:5px; color:#34d399;">HP ${hero.hp}/${hero.maxHp}</div>
+              <div class="rpg-bar-track"><div class="rpg-hero-hp" style="width:${heroHpPct}%;"></div></div>
+              <div style="margin-top:5px; color:#60a5fa;">MP ${hero.mp}/${hero.maxMp}</div>
+              <div class="rpg-bar-track"><div class="rpg-hero-mp" style="width:${heroMpPct}%;"></div></div>
+            </div>
+
+            <div class="rpg-log">${logText}</div>
+
+            ${stateMode === "BATTLE" ? `
+              <div class="rpg-cmd-grid">
+                <button type="button" class="rpg-cmd-btn atk" onclick="rpgAction('ATTACK')">⚔️ 일반 공격</button>
+                <button type="button" class="rpg-cmd-btn skl" onclick="rpgAction('SKILL')">${hero.skillName}</button>
+                <button type="button" class="rpg-cmd-btn heal" onclick="rpgAction('DEFEND')">🛡️ 방어/회복</button>
+              </div>
+            ` : ""}
+
+            ${stateMode === "CAMP" ? `
+              <div class="rpg-cmd-grid">
+                <button type="button" class="rpg-cmd-btn skl" onclick="rpgCamp('UPGRADE')">🔨 무기강화<br/>(${upgCost}G)</button>
+                <button type="button" class="rpg-cmd-btn heal" onclick="rpgCamp('POTION')">🧪 물약회복<br/>(25G)</button>
+                <button type="button" class="rpg-cmd-btn atk" onclick="rpgCamp('NEXT')">⬇️ 다음 층<br/>(${floor + 1}층 이동)</button>
+              </div>
+            ` : ""}
+          </div>
+          ${extraHtml || ""}
+        `;
+      }
+
+      renderSelect();
+    }
+
+    // ==================== [아케이드 1] 제트팩 비행 어드벤처 PRO ====================
     function initJetpackFlyGame() {
       const box = document.getElementById("arenaContainer");
       box.innerHTML = `
@@ -1407,7 +2276,7 @@
       activeAnimFrame = requestAnimationFrame(loop);
     }
 
-    // ==================== 2. 여행 먹방 뱀 키우기 (회전 레이저 장애물 + 대시 게이지 바) ====================
+    // ==================== [아케이드 2] 여행 먹방 뱀 키우기 PRO ====================
     function initFoodWormGame() {
       const box = document.getElementById("arenaContainer");
       box.innerHTML = `
@@ -2004,7 +2873,7 @@
       activeAnimFrame = requestAnimationFrame(update);
     }
 
-    // ==================== 3. 딱 10.00초 맞추기 ====================
+    // ==================== [미니게임 1~8] ====================
     function initTenSecGame() {
       const box = document.getElementById("arenaContainer");
       let startTime = 0, running = false, timerId = null;
@@ -2030,11 +2899,8 @@
           btn.className = "big-action-btn stop";
           timerId = setInterval(() => {
             const elapsed = (performance.now() - startTime) / 1000;
-            if (elapsed < 3.0) {
-              disp.textContent = elapsed.toFixed(2) + "초";
-            } else {
-              disp.textContent = "🙈 ??.??초";
-            }
+            if (elapsed < 3.0) disp.textContent = elapsed.toFixed(2) + "초";
+            else disp.textContent = "🙈 ??.??초";
           }, 30);
           activeTimers.push(timerId);
         } else {
@@ -2062,7 +2928,6 @@
       };
     }
 
-    // ==================== 4. 초록불을 잡아라! ====================
     function initReflexGame() {
       const box = document.getElementById("arenaContainer");
       let stateMode = "IDLE", greenTime = 0, waitTimer = null;
@@ -2130,7 +2995,6 @@
       };
     }
 
-    // ==================== 5. 1 to 25 스피드 터치 ====================
     function initOneTo25Game() {
       const box = document.getElementById("arenaContainer");
       let nextNum = 1, startT = 0, interval = null;
@@ -2190,7 +3054,6 @@
       });
     }
 
-    // ==================== 6. 여행 먹방 합치기 ====================
     function initFoodMergeGame() {
       const box = document.getElementById("arenaContainer");
       box.innerHTML = `
@@ -2325,7 +3188,6 @@
       activeAnimFrame = requestAnimationFrame(step);
     }
 
-    // ==================== 7. 다른 색깔 찾기 ====================
     function initColorDiffGame() {
       const box = document.getElementById("arenaContainer");
       let stage = 1, timeLeft = 30, timer = null;
@@ -2393,7 +3255,6 @@
       activeTimers.push(timer);
     }
 
-    // ==================== 8. 20초 암산 챌린지 ====================
     function initMathRushGame() {
       const box = document.getElementById("arenaContainer");
       let solved = 0, timeLeft = 20, ans = 0, timer = null;
@@ -2456,7 +3317,6 @@
       activeTimers.push(timer);
     }
 
-    // ==================== 9. 복주머니·두더지 잡기 ====================
     function initMoleHitGame() {
       const box = document.getElementById("arenaContainer");
       let score = 0, timeLeft = 20, activeIdx = -1, activeType = "GOLD", popTimer = null, secTimer = null;
@@ -2525,7 +3385,6 @@
       activeTimers.push(popTimer, secTimer);
     }
 
-    // ==================== 10. 하이로우 카드 예측 ====================
     function initHighLowGame() {
       const box = document.getElementById("arenaContainer");
       let streak = 0, curCard = Math.floor(2 + Math.random() * 11), over = false;
