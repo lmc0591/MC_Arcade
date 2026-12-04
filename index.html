@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>🏆 Made by 민철 / 미니게임 오락실</title>
+  <title>🕹️ 모두의 오락실 · Made by 민철</title>
   <style>
     *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
     body {
@@ -797,7 +797,21 @@
     .hof-more { display: block; width: 100%; margin: 0 0 18px; padding: 8px; border-radius: 10px; background: rgba(30,41,59,0.85); border: 1px dashed #a16207; color: #fde68a; font-size: 12.5px; font-weight: 900; }
 
     /* ==================== 의견 게시판 ==================== */
-    .app-title { cursor: pointer; }
+    .app-title { cursor: pointer; gap: 8px; min-width: 0; }
+    .top-actions { flex-shrink: 0; }
+    /* 제목 간판: 노란 테두리 + 양쪽 전구 / Made by 스티커 */
+    .app-title .sign { position: relative; padding: 5px 12px; border-radius: 10px; background: #0b1020; border: 2px solid #fbbf24;
+      box-shadow: 0 0 0 3px rgba(251,191,36,.18), inset 0 0 12px rgba(251,191,36,.25); }
+    .app-title .sign::before, .app-title .sign::after { content: ""; position: absolute; top: 50%; width: 5px; height: 5px; margin-top: -2.5px;
+      border-radius: 50%; background: #fde047; box-shadow: 0 0 6px #fde047; animation: signBulb 1s infinite alternate; }
+    .app-title .sign::before { left: 3px; }
+    .app-title .sign::after { right: 3px; animation-delay: .5s; }
+    @keyframes signBulb { from { opacity: 1; } to { opacity: .25; } }
+    .app-title .name { font-size: 19px; font-weight: 900; color: #fff; white-space: nowrap; letter-spacing: 1px; }
+    .app-title .name em { font-style: normal; color: #fbbf24; }
+    .app-title .by { font-size: 10.5px; font-weight: 900; color: #1e1b4b; background: #fbbf24; padding: 3px 7px; border-radius: 6px;
+      transform: rotate(-6deg); white-space: nowrap; box-shadow: 0 2px 0 #b45309; }
+    @media (prefers-reduced-motion: reduce) { .app-title .sign::before, .app-title .sign::after { animation: none; } }
     .fb-btn { background: #fbbf24 !important; color: #0f172a !important; border-color: #fbbf24 !important; }
     .fb-form { background: #1e293b; border: 1px solid #334155; border-radius: 16px; padding: 14px; margin-bottom: 14px; }
     .fb-cats { display: flex; gap: 6px; margin-bottom: 10px; }
@@ -822,7 +836,12 @@
     .fb-filter { display: flex; gap: 6px; margin-bottom: 10px; overflow-x: auto; }
     @media (max-width: 440px) {
       .top-bar { padding: 10px 12px; }
-      .app-title { font-size: 13.5px; line-height: 1.25; }
+      .app-title { font-size: 13.5px; line-height: 1.25; gap: 6px; }
+      .app-title .sign { padding: 4px 9px; }
+      .app-title .name { font-size: 15.5px; letter-spacing: .5px; }
+      .app-title .by { font-size: 9px; padding: 2px 5px; }
+      .app-title .by-made { display: none; }
+      .top-actions .btn-lbl { display: none; }
       .top-actions { gap: 4px; }
       .top-actions .nick-btn { padding: 5px 7px; font-size: 11px; }
     }
@@ -841,13 +860,14 @@
 
   <header class="top-bar">
     <div class="top-inner">
-      <div class="app-title">
-        <span>🕹️ Made by 민철 / 미니게임 오락실</span>
+      <div class="app-title" title="모두의 오락실 · 처음 화면으로">
+        <span class="sign"><span class="name">모두의 <em>오락실</em></span></span>
+        <span class="by"><span class="by-made">Made </span>by 민철</span>
       </div>
       <div class="top-actions">
-        <button type="button" id="btnToggleSound" class="nick-btn sound-btn">🔊 소리 ON</button>
-        <button type="button" id="btnShowRankTop" class="nick-btn">🏆 랭킹</button>
-        <button type="button" id="btnShowFeedbackTop" class="nick-btn fb-btn">💬 의견</button>
+        <button type="button" id="btnToggleSound" class="nick-btn sound-btn" title="소리 ON">🔊<span class="btn-lbl"> 소리 ON</span></button>
+        <button type="button" id="btnShowRankTop" class="nick-btn" title="랭킹">🏆<span class="btn-lbl"> 랭킹</span></button>
+        <button type="button" id="btnShowFeedbackTop" class="nick-btn fb-btn" title="의견">💬<span class="btn-lbl"> 의견</span></button>
       </div>
     </div>
   </header>
@@ -1230,10 +1250,12 @@
     const soundBtn = document.getElementById("btnToggleSound");
     function updateSoundBtnUI() {
       if (SFX.isEnabled()) {
-        soundBtn.textContent = "🔊 소리 ON";
+        soundBtn.innerHTML = '🔊<span class="btn-lbl"> 소리 ON</span>';
+        soundBtn.title = "소리 ON";
         soundBtn.classList.remove("muted");
       } else {
-        soundBtn.textContent = "🔇 무음";
+        soundBtn.innerHTML = '🔇<span class="btn-lbl"> 무음</span>';
+        soundBtn.title = "무음";
         soundBtn.classList.add("muted");
       }
     }
